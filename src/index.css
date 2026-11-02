@@ -273,6 +273,11 @@
   font-family: var(--font-kapwa-sans);
   font-variation-settings: 'wght' 400, 'wdth' 125, 'opsz' 54;
 }
+.font-axis-subber {
+  font-family: var(--font-kapwa-sans);
+  font-variation-settings: 'wght' 800, 'wdth' 60, 'ROND' 100;
+  font-feature-settings: 'ss01' 1;
+}
 
 /* Checklist styling */
 .task-list-item {

@@ -1,356 +1,207 @@
-// app/components/timekeeper.tsx
-import { useState, useEffect, lazy, Suspense } from 'react';
+import React, { useState, useEffect } from 'react';
+import { Icon } from '@iconify/react';
 
-// 💡 LAZY ENABLED: Split the Iconify renderer into a separate on-demand chunk
-const LazyIconify = lazy(() =>
-  import('@iconify/react').then(module => ({ default: module.Icon }))
+// Coordinates for the REINA / Polillo region
+const LOCATIONS = {
+  Infanta: { name: 'Infanta (Pob)', lat: 14.7452, lon: 121.6492 },
+  Dinahican: { name: 'Dinahican', lat: 14.6937, lon: 121.7178 },
+  Ungos: { name: 'Ungos Port', lat: 14.519, lon: 121.5352 },
+  Umiray: { name: 'Umiray', lat: 15.199, lon: 121.4222 },
+  KM90: { name: 'Kilometer 90', lat: 14.5441, lon: 121.4841 },
+  Polillo: { lat: 14.71699, lon: 121.94889, name: 'Polillo' },
+};
+
+function getWmoDetails(code) {
+  if (code === 0) return { icon: 'wi:day-sunny', color: 'text-amber-500', label: 'Clear sky' };
+  if (code === 1 || code === 2) return { icon: 'wi:day-cloudy', color: 'text-amber-500', label: 'Partly cloudy' };
+  if (code === 3) return { icon: 'wi:cloudy', color: 'text-slate-500', label: 'Overcast' };
+  if (code === 45 || code === 48) return { icon: 'wi:fog', color: 'text-slate-400', label: 'Fog' };
+  if (code >= 51 && code <= 57) return { icon: 'wi:sprinkle', color: 'text-sky-500', label: 'Drizzle' };
+  if (code >= 61 && code <= 67) return { icon: 'wi:rain', color: 'text-blue-500', label: 'Rain' };
+  if (code >= 80 && code <= 82) return { icon: 'wi:showers', color: 'text-blue-600', label: 'Rain showers' };
+  if (code >= 95) return { icon: 'wi:thunderstorm', color: 'text-purple-600', label: 'Thunderstorm' };
+  return { icon: 'wi:day-cloudy', color: 'text-amber-500', label: 'Cloudy' };
+}
+
+// Default renderIcon helper uses the imported <Icon /> component
+const defaultRenderIcon = (iconName, className) => (
+  <Icon icon={iconName} className={className} />
 );
 
-// --- PRIVATE HELPERS & CONFIGS (No "export" keywords here to satisfy Fast Refresh) ---
+export function WeatherBar({
+  renderIcon = defaultRenderIcon,
+  initialLocation = 'Polillo',
+}) {
+  const [isExpanded, setIsExpanded] = useState(false);
+  const [selectedLoc, setSelectedLoc] = useState(initialLocation);
+  const [weatherData, setWeatherData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
-interface LocationConfig {
-  name: string;
-  lat: number;
-  lon: number;
-}
-
-const WEATHER_LOCATIONS: LocationConfig[] = [
-  { name: 'Infanta (Pob)', lat: 14.7452, lon: 121.6492 },
-  { name: 'Dinahican', lat: 14.6937, lon: 121.7178 },
-  { name: 'Ungos Port', lat: 14.519, lon: 121.5352 },
-  { name: 'Umiray', lat: 15.199, lon: 121.4222 },
-  { name: 'Kilometer 90', lat: 14.5441, lon: 121.4841 }
-];
-
-interface WeatherMapEntry {
-  icon: string;
-  label: string;
-  iconClass: string;
-}
-
-function getWeatherConfig(code: number): WeatherMapEntry {
-  if (code === 0) {
-    return {
-      icon: 'lucide:sun',
-      label: 'Clear Sky',
-      iconClass: 'text-amber-500 fill-amber-300/60',
-    };
-  }
-  if (code >= 1 && code <= 3) {
-    return {
-      icon: 'lucide:cloud-sun',
-      label: 'Partly Cloudy',
-      iconClass: 'text-amber-600 fill-amber-200/40',
-    };
-  }
-  if (code === 45 || code === 48) {
-    return {
-      icon: 'lucide:cloud-fog',
-      label: 'Foggy',
-      iconClass: 'text-slate-400 fill-slate-100',
-    };
-  }
-  if (code >= 51 && code <= 57) {
-    return {
-      icon: 'lucide:cloud-drizzle',
-      label: 'Drizzle',
-      iconClass: 'text-blue-400 fill-blue-50/50',
-    };
-  }
-  if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) {
-    return {
-      icon: 'lucide:cloud-rain',
-      label: 'Rainy',
-      iconClass: 'text-sky-500 fill-sky-200/60',
-    };
-  }
-  if ((code >= 71 && code <= 77) || (code >= 85 && code <= 86)) {
-    return {
-      icon: 'lucide:snowflake',
-      label: 'Snowy',
-      iconClass: 'text-sky-300 fill-sky-50',
-    };
-  }
-  if (code >= 95 && code <= 99) {
-    return {
-      icon: 'lucide:cloud-lightning',
-      label: 'Thunderstorms',
-      iconClass: 'text-amber-500 fill-amber-100/50',
-    };
-  }
-
-  return {
-    icon: 'lucide:cloud',
-    label: 'Cloudy',
-    iconClass: 'text-slate-400 fill-slate-200/60',
-  };
-}
-
-interface LocationWeather {
-  name: string;
-  temp: number;
-  weatherCode: number;
-}
-
-interface CurrencyRate {
-  code: string;
-  symbol: string;
-  rateInPhp: number;
-}
-
-// --- fantas COMPONENT EXPORT ---
-
-export default function Timekeeper() {
-  const [timeStr, setTimeStr] = useState('');
-  const [gmtOffsetStr, setGmtOffsetStr] = useState('');
-
-  // Weather state
-  const [weatherList, setWeatherList] = useState<LocationWeather[]>([]);
-  const [loadingWeather, setLoadingWeather] = useState(true);
-
-  // Currency state
-  const [currencyRates, setCurrencyRates] = useState<CurrencyRate[]>([]);
-  const [loadingRates, setLoadingRates] = useState(true);
-
-  // Carousel Rotation Indexes
-  const [activeWeatherIndex, setActiveWeatherIndex] = useState(0);
-  const [activeCurrencyIndex, setActiveCurrencyIndex] = useState(0);
-
-  // Carousel Transition States
-  const [isWeatherFading, setIsWeatherFading] = useState(false);
-  const [isCurrencyFading, setIsCurrencyFading] = useState(false);
-
-  // 🕒 1. Clock & Timezone Offset loop
   useEffect(() => {
-    const calculateOffset = () => {
-      const offsetMinutes = new Date().getTimezoneOffset();
-      const offsetHours = -offsetMinutes / 60;
-      if (offsetMinutes === 0) return 'GMT';
-      const sign = offsetHours >= 0 ? '+' : '';
-      return `GMT${sign}${offsetHours}`;
-    };
+    let isMounted = true;
+    const loc = LOCATIONS[selectedLoc] || LOCATIONS.Polillo;
 
-    setGmtOffsetStr(calculateOffset());
-
-    const updateTime = () => {
-      const now = new Date();
-      const hours = String(now.getHours()).padStart(2, '0');
-      const minutes = String(now.getMinutes()).padStart(2, '0');
-      setTimeStr(`${hours}:${minutes}`);
-    };
-
-    updateTime();
-    const interval = setInterval(updateTime, 1000);
-
-    return () => clearInterval(interval);
-  }, []);
-
-  // ☁️ 2. Single-Query Batch Weather Fetch
-  useEffect(() => {
-    async function fetchAllWeather() {
+    async function fetchWeather() {
       try {
-        const lats = WEATHER_LOCATIONS.map(loc => loc.lat).join(',');
-        const lons = WEATHER_LOCATIONS.map(loc => loc.lon).join(',');
+        setLoading(true);
+        setError(false);
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}&current=temperature_2m,apparent_temperature,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=Asia%2FManila&forecast_days=8`;
 
-        const url = `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&current=temperature_2m,weather_code&timezone=Asia%2FManila`;
         const res = await fetch(url);
-        if (!res.ok) throw new Error('Batch weather request failed');
-
+        if (!res.ok) throw new Error('Weather fetch failed');
         const data = await res.json();
-        const dataList = Array.isArray(data) ? data : [data];
 
-        const formattedList = WEATHER_LOCATIONS.map((loc, idx) => {
-          const forecast = dataList[idx]?.current;
-          return {
-            name: loc.name,
-            temp: forecast ? Math.round(forecast.temperature_2m) : 0,
-            weatherCode: forecast ? forecast.weather_code : 0,
-          };
-        });
-
-        setWeatherList(formattedList);
+        if (isMounted) {
+          setWeatherData(data);
+          setLoading(false);
+        }
       } catch (err) {
-        console.error('Failed to load batch weather', err);
-      } finally {
-        setLoadingWeather(false);
+        if (isMounted) {
+          setError(true);
+          setLoading(false);
+        }
       }
     }
 
-    fetchAllWeather();
-  }, []);
+    fetchWeather();
+    return () => {
+      isMounted = false;
+    };
+  }, [selectedLoc]);
 
-  // 💵 3. Free Exchange Rate API Fetch (Base USD, converted to PHP)
-  useEffect(() => {
-    async function fetchExchangeRates() {
-      try {
-        const res = await fetch('https://open.er-api.com/v6/latest/USD');
-        if (!res.ok) throw new Error('Currency fetch failed');
-
-        const data = await res.json();
-        const phpRate = data.rates.PHP;
-
-        const rates: CurrencyRate[] = [
-          { code: 'USD', symbol: '$', rateInPhp: phpRate },
-          { code: 'EUR', symbol: '€', rateInPhp: phpRate / data.rates.EUR },
-          { code: 'GBP', symbol: '£', rateInPhp: phpRate / data.rates.GBP },
-          { code: 'JPY', symbol: '¥', rateInPhp: phpRate / data.rates.JPY },
-          { code: 'SGD', symbol: '$', rateInPhp: phpRate / data.rates.SGD },
-          { code: 'AUD', symbol: 'A$', rateInPhp: phpRate / data.rates.AUD },
-          { code: 'CAD', symbol: 'C$', rateInPhp: phpRate / data.rates.CAD },
-          { code: 'BRL', symbol: 'R$', rateInPhp: phpRate / data.rates.BRL },
-          { code: 'SAR', symbol: 'SAR', rateInPhp: phpRate / data.rates.SAR },
-          { code: 'KWD', symbol: 'KWD', rateInPhp: phpRate / data.rates.KWD },
-          { code: 'QAR', symbol: 'QR', rateInPhp: phpRate / data.rates.QAR },
-        ];
-
-        setCurrencyRates(rates);
-      } catch (err) {
-        console.error('Failed to load currency rates', err);
-      } finally {
-        setLoadingRates(false);
-      }
-    }
-
-    fetchExchangeRates();
-  }, []);
-
-  // 🎠 4. Sync Multi-Rotations every 5 seconds with offset transitions
-  useEffect(() => {
-    const rotationInterval = setInterval(() => {
-      setIsWeatherFading(true);
-      setIsCurrencyFading(true);
-
-      setTimeout(() => {
-        if (weatherList.length > 0) {
-          setActiveWeatherIndex(prev => (prev + 1) % weatherList.length);
-        }
-        if (currencyRates.length > 0) {
-          setActiveCurrencyIndex(prev => (prev + 1) % currencyRates.length);
-        }
-
-        setIsWeatherFading(false);
-        setIsCurrencyFading(false);
-      }, 350);
-    }, 5000);
-
-    return () => clearInterval(rotationInterval);
-  }, [weatherList, currencyRates]);
-
-  const activeWeather = weatherList[activeWeatherIndex];
-  const weatherDetails = activeWeather
-    ? getWeatherConfig(activeWeather.weatherCode)
-    : null;
-  const weatherIconName = weatherDetails ? weatherDetails.icon : null;
-
-  const activeCurrency = currencyRates[activeCurrencyIndex];
-
-  return (
-    <nav className="w-full bg-cream-200 border-b border-cream-300 text-[10px] sm:text-[11px] font-axis-medium uppercase tracking-wide text-fantas-900/60 py-1.5 px-3 sm:px-6 select-none transition-all duration-300">
-      <div className="container px-8 sm:px-12 mx-auto flex justify-between items-center gap-2">
-        {/* 🏰 LEFT SIDE: Pulse indicators, running system time, & offset metadata */}
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-          <div className="relative flex items-center justify-center w-2 h-2">
-            <span className="animate-ping absolute inline-flex h-2.5 w-2.5 rounded-full bg-fantas-900 opacity-70"></span>
-            <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-fantas-900"></span>
-          </div>
-          <div className="flex items-center gap-1 sm:gap-1.5">
-            <span className="font-axis-chunky text-fantas-800 proportional-nums text-[10px] sm:text-[12px]">
-              {timeStr || '00:00'}
-            </span>
-            <span className="hidden sm:inline-block opacity-80 text-[10px] text-fantas-800">
-              ({gmtOffsetStr})
-            </span>
-          </div>
-        </div>
-
-        {/* ☁️ & 💵 RIGHT SIDE: Live Weather + Exchange Rates Tickers */}
-        <div className="flex items-center justify-end tracking-wider">
-          {/* 💡 EQUAL DISTRIBUTION: 2-column grid guarantees 50/50 equal width distribution for both tickers */}
-          <div className="grid grid-cols-2 items-center gap-2 sm:gap-3 min-w-[210px] sm:min-w-[260px]">
-
-            {/* A. Currency Exchange Ticker */}
-            <div className="flex items-center justify-end border-r border-fantas-300/30 pr-2 sm:pr-3 min-w-0">
-              {loadingRates ? (
-                <Suspense
-                  fallback={
-                    <div className="h-3 w-3 rounded-full bg-fantas-900/10 animate-pulse shrink-0" />
-                  }
-                >
-                  <LazyIconify
-                    icon="lucide:loader-2"
-                    className="h-3 w-3 animate-spin text-fantas-900/40"
-                  />
-                </Suspense>
-              ) : activeCurrency ? (
-                <div
-                  className={`flex items-center gap-1 transition-all duration-300 ease-in-out transform ${isCurrencyFading
-                      ? 'opacity-0 -translate-y-1 scale-95'
-                      : 'opacity-100 translate-y-0 scale-100'
-                    }`}
-                >
-                  <span className="font-axis-plantao-text-focus text-fantas-900/80 text-[10px] sm:text-[12px]">
-                    {activeCurrency.code}
-                  </span>
-                  <span className="font-axis-number-focus text-fantas-800 proportional-nums text-[10px] sm:text-[12px]">
-                    ₱{activeCurrency.rateInPhp.toFixed(2)}
-                  </span>
-                </div>
-              ) : (
-                <span className="text-[9px] text-fantas-900/30">Rates Off</span>
-              )}
-            </div>
-
-            {/* B. Localized Multi-Town Weather Carousel */}
-            <div className="flex items-center justify-start min-w-0">
-              {loadingWeather ? (
-                <Suspense
-                  fallback={
-                    <div className="h-3 w-3 rounded-full bg-fantas-900/10 animate-pulse shrink-0" />
-                  }
-                >
-                  <LazyIconify
-                    icon="lucide:loader-2"
-                    className="h-3 w-3 animate-spin text-fantas-900/40"
-                  />
-                </Suspense>
-              ) : activeWeather && weatherIconName ? (
-                <div
-                  className={`flex items-center gap-1.5 sm:gap-2 transition-all duration-300 ease-in-out transform ${isWeatherFading
-                      ? 'opacity-0 -translate-y-1 scale-95'
-                      : 'opacity-100 translate-y-0 scale-100'
-                    }`}
-                >
-                  <span className="font-axis-plantao-text-focus text-fantas-900/85 text-[10px] sm:text-[12px] truncate max-w-[60px] sm:max-w-none">
-                    {activeWeather.name}
-                  </span>
-
-                  <div
-                    className="flex items-center gap-1"
-                    title={weatherDetails?.label}
-                  >
-                    <Suspense
-                      fallback={
-                        <div className="h-3.5 w-3.5 rounded bg-fantas-200/40 animate-pulse shrink-0" />
-                      }
-                    >
-                      <LazyIconify
-                        icon={weatherIconName}
-                        className={`h-3.5 w-3.5 sm:h-4 sm:w-4 ${weatherDetails?.iconClass}`}
-                      />
-                    </Suspense>
-                    <span className="font-axis-number-focus text-fantas-800 text-[11px] sm:text-[12px] proportional-nums">
-                      {activeWeather.temp}°C
-                    </span>
-                  </div>
-                </div>
-              ) : (
-                <span className="text-[10px] text-fantas-900/40">Offline</span>
-              )}
-            </div>
-
-          </div>
+  // Loading skeleton state
+  if (loading && !weatherData) {
+    return (
+      <div className="w-full border-b border-gray-200/80 bg-white/70 py-2.5 text-xs text-gray-400">
+        <div className="container mx-auto px-4 sm:px-8 flex items-center gap-2 animate-pulse">
+          <div className="w-4 h-4 bg-gray-200 rounded-full" />
+          <div className="w-48 h-3.5 bg-gray-200 rounded" />
         </div>
       </div>
-    </nav>
+    );
+  }
+
+  if (error || !weatherData) return null;
+
+  // 1. Current & Today's values
+  const currentTemp = Math.round(weatherData.current.temperature_2m);
+  const currentWeather = getWmoDetails(weatherData.current.weather_code);
+  const feelsLike = Math.round(weatherData.current.apparent_temperature);
+
+  // 2. 7-Day Forecast (Days 1 to 7)
+  const forecastDays = weatherData.daily.time.slice(1, 8).map((timeStr, idx) => {
+    const dayIndex = idx + 1;
+    const dateObj = new Date(timeStr + 'T00:00:00');
+    const isTomorrow = idx === 0;
+
+    return {
+      day: isTomorrow ? 'Tomorrow' : dateObj.toLocaleDateString('en-US', { weekday: 'short' }),
+      date: `${dateObj.getMonth() + 1}/${dateObj.getDate()}`,
+      max: Math.round(weatherData.daily.temperature_2m_max[dayIndex]),
+      min: Math.round(weatherData.daily.temperature_2m_min[dayIndex]),
+      condition: getWmoDetails(weatherData.daily.weather_code[dayIndex]),
+    };
+  });
+
+  return (
+    <div className="w-full border-b border-gray-200/80 bg-white/60 backdrop-blur-sm text-gray-700 font-sans text-xs">
+      <div className="container mx-auto px-4 sm:px-8">
+
+        {/* Main Weather Trigger Line */}
+        <div className="flex items-center justify-between py-2">
+          <button
+            onClick={() => setIsExpanded(!isExpanded)}
+            className="group flex items-center gap-2 hover:text-fantas-700 transition-colors cursor-pointer select-none"
+            aria-expanded={isExpanded}
+            title={isExpanded ? 'Hide forecast' : 'Show 7-day forecast'}
+          >
+            {/* Toggle Arrow */}
+            <span className="text-gray-400 group-hover:text-fantas-700 transition-colors">
+              {renderIcon(
+                isExpanded ? 'lucide:chevron-up' : 'lucide:chevron-down',
+                'w-3.5 h-3.5'
+              )}
+            </span>
+
+            {/* Current Condition Icon */}
+            <span className={currentWeather.color}>
+              {renderIcon(currentWeather.icon, 'w-5 h-5')}
+            </span>
+
+            {/* Summary Text (Dynamic Live Data) */}
+            <span className="font-axis-chunky text-gray-800">
+              {currentTemp}°{' '}
+              <span className="text-gray-600 font-axis-book pl-1">
+                Feels like <span className="text-flamengo-800 font-axis-chunky">{feelsLike}°</span> today in
+              </span>{' '}
+              <strong className="text-fantas-800 font-axis-book underline underline-offset-2">
+                {LOCATIONS[selectedLoc]?.name || selectedLoc}
+              </strong>
+            </span>
+          </button>
+
+          {/* Location Switcher & Info */}
+          <div className="flex items-center gap-2">
+            <span className="hidden sm:inline-block text-[11px] text-gray-400">
+              {isExpanded ? 'Click to collapse' : 'Click to see forecast'}
+            </span>
+            <div className="hidden md:flex items-center gap-1 pl-3 border-l border-gray-200 text-[10px] text-gray-500">
+              {Object.keys(LOCATIONS).map((locKey) => (
+                <button
+                  key={locKey}
+                  onClick={() => setSelectedLoc(locKey)}
+                  className={`px-1.5 py-0.5 rounded transition-colors ${
+                    selectedLoc === locKey
+                      ? 'bg-fantas-700 text-white font-medium'
+                      : 'hover:text-fantas-700 hover:bg-gray-100'
+                  }`}
+                >
+                  {locKey}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Expandable Multi-Day Forecast Ribbon */}
+        <div
+          className={`overflow-hidden transition-all duration-300 ease-in-out ${
+            isExpanded ? 'max-h-40 opacity-100 py-3 border-t border-gray-100' : 'max-h-0 opacity-0 py-0'
+          }`}
+        >
+          {/* Horizontal scroll on mobile, aligned on desktop */}
+          <div className="flex items-center gap-4 overflow-x-auto pb-2 scrollbar-none justify-start">
+            {forecastDays.map((item) => (
+              <div
+                key={item.date}
+                className="flex items-center gap-1 shrink-0 pr-3 border-r border-gray-100 last:border-none"
+              >
+                <div className="text-[11px] leading-tight text-gray-500 pr-2">
+                  <p className="font-axis-semibold text-gray-800">{item.day}</p>
+                  <p className="text-[10px] text-gray-500">{item.date}</p>
+                </div>
+
+                <span className={item.condition.color}>
+                  {renderIcon(item.condition.icon, 'w-5 h-5')}
+                </span>
+
+                <div className="text-xs font-semibold text-gray-800 flex items-center gap-1.5 pl-1">
+                  <span className="text-flamengo-700 font-axis-number-focus text-[12px]">{item.max}°</span>
+                  <span className="text-blue-900 font-axis-number-focus text-[12px]">{item.min}°</span>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Attribution Footer */}
+          <p className="text-[10px] text-gray-400 mt-1 text-center lg:text-left">
+            Weather information provided by{' '}
+            <span className="text-gray-600 font-medium">PAGASA / Open-Meteo</span>
+          </p>
+        </div>
+
+      </div>
+    </div>
   );
 }

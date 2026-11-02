@@ -5,7 +5,7 @@ import { lazy, Suspense, useState } from 'react';
 import { LanguageType } from '@/types';
 import icoImg from '../../assets/better_infanta_ico.svg';
 import { mainNavigation } from '@/data/navigation';
-import Timekeeper from './Timekeeper-Weather';
+import { WeatherBar } from './Timekeeper-Weather';
 import { LANGUAGES } from '@/i18n/languages';
 import { Menu } from '@base-ui/react';
 
@@ -26,6 +26,13 @@ const renderIcon = (iconName: string, className = 'h-4 w-4') => (
     <LazyIconify icon={iconName} className={`${className} shrink-0`} />
   </Suspense>
 );
+
+const destinations = [
+  { name: 'Infanta', href: 'https://betterinfantaquezon.org' },
+  { name: 'Real', href: '/real' },
+  { name: 'Gen. Nakar', href: '/nakar' },
+  { name: 'Islands', href: '/pogi' },
+];
 
 const Navbar: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -56,74 +63,57 @@ const Navbar: React.FC = () => {
     <nav className="bg-white shadow-sm sticky top-0 z-40">
       {/* Main navigation */}
       <div className="container mx-auto px-8">
-        <div className="flex justify-between items-center py-4">
-          <div className="flex items-center">
+        <div className="flex flex-col items-center py-4">
+
+          {/* Centered Large Logo */}
+          <div className="relative flex justify-center items-center w-full">
             <Link to="/" className="flex items-center" onClick={closeMenu}>
               <div>
                 <img
                   src={icoImg}
-                  alt="Better Infanta IcoLogo"
-                  className="w-16 h-16 object-contain shrink-0"
+                  alt="Better Infanta Logo"
+                  className="w-64 md:w-80 h-24 md:h-28 object-contain shrink-0 transition-all duration-300"
                 />
               </div>
             </Link>
-          </div>
 
-          {/* Desktop navigation */}
-          <div className="hidden lg:flex items-center justify-end w-full max-w-3xl ml-auto space-x-8">
-            <div className="flex items-center space-x-8">
-              {mainNavigation.map(item => (
-                <div key={item.label} className="relative group">
-                  <Link
-                    to={item.href}
-                    className="group flex items-center text-fantas-900/80 font-axis-navbar-focus hover:text-fantas-700 uppercase tracking-wider transition-colors"
-                  >
-                    {t(`${item.label}`)}
-                    {item.children &&
-                      renderIcon(
-                        'lucide:chevron-down',
-                        'ml-1 h-4 w-4 text-gray-800 group-hover:text-fantas-700 transition-transform duration-300 group-hover:rotate-180'
-                      )}
-                  </Link>
-                  {item.children && (
-                    <div className="absolute left-0 mt-2 w-56 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
-                      <div className="py-1" role="menu" aria-orientation="vertical">
-                        {item.children.map(child => (
-                          <Link
-                            key={child.label}
-                            to={child.href}
-                            className="text-left block px-4 py-2 text-md tracking-wide text-gray-700 hover:bg-fantas-50 hover:text-fantas-700 font-axis-subtitular-focus"
-                            role="menuitem"
-                          >
-                            {child.label}
-                          </Link>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              ))}
+            {/* Optional: Mobile menu button (if you still have a side drawer for other links) */}
+            <div className="lg:hidden absolute right-0 flex items-center">
+              <button
+                onClick={toggleMenu}
+                aria-expanded={isOpen}
+                aria-label="Toggle main menu"
+                className="inline-flex items-center justify-center p-2 rounded-md text-gray-700 hover:text-fantas-500 hover:bg-gray-100 focus:outline-none transition-colors"
+              >
+                {isOpen
+                  ? renderIcon('lucide:x', 'block h-6 w-6')
+                  : renderIcon('lucide:menu', 'block h-6 w-6')}
+              </button>
             </div>
           </div>
 
-          {/* Mobile menu button */}
-          <div className="lg:hidden flex items-center">
-            <button
-              onClick={toggleMenu}
-              aria-expanded={isOpen}
-              aria-label="Toggle main menu"
-              className="inline-flex items-center justify-center p-2 rounded-md text-gray-700 hover:text-fantas-500 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-fantas-500 transition-colors"
-            >
-              {isOpen
-                ? renderIcon('lucide:x', 'block h-6 w-6')
-                : renderIcon('lucide:menu', 'block h-6 w-6')}
-            </button>
-          </div>
+          {/* Location Terms Sub-bar */}
+          <nav aria-label="Destinations" className="w-full mt-4 pt-4 border-t border-gray-100">
+
+            <ul className="flex flex-wrap items-center justify-center gap-6 md:gap-12">
+              {destinations.map(dest => (
+                <li key={dest.name}>
+                  <Link
+                    to={dest.href}
+                    className="text-fantas-900/80 hover:text-fantas-700 font-axis-subber text-lg lowercase transition-colors relative py-1 after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[2px] after:bg-fantas-700 hover:after:w-full after:transition-all after:duration-300"
+                  >
+                    {dest.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
         </div>
       </div>
 
       <div className="lg:block border-t border-gray-200">
-        <Timekeeper />
+        <WeatherBar renderIcon={renderIcon} />
       </div>
 
       {/* Mobile menu container */}
