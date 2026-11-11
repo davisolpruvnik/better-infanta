@@ -77,8 +77,8 @@ const Navbar: React.FC = () => {
               </div>
             </Link>
 
-            {/* Optional: Mobile menu button (if you still have a side drawer for other links) */}
-            <div className="lg:hidden absolute right-0 flex items-center">
+            {/* Mobile menu button */}
+            <div className="absolute right-0 top-0 z-10 flex items-center">
               <button
                 onClick={toggleMenu}
                 aria-expanded={isOpen}
@@ -100,7 +100,7 @@ const Navbar: React.FC = () => {
                 <li key={dest.name}>
                   <Link
                     to={dest.href}
-                    className="text-fantas-900/80 hover:text-fantas-700 font-axis-subber text-lg lowercase transition-colors relative py-1 after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[2px] after:bg-fantas-700 hover:after:w-full after:transition-all after:duration-300"
+                    className="text-fantas-900/90 hover:text-fantas-700 font-axis-subber text-lg lowercase transition-colors relative py-1 after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[2px] after:bg-fantas-700 hover:after:w-full after:transition-all after:duration-300"
                   >
                     {dest.name}
                   </Link>
@@ -117,8 +117,8 @@ const Navbar: React.FC = () => {
       </div>
 
       {/* Mobile menu container */}
-      <div className={`lg:hidden ${isOpen ? 'block' : 'hidden'}`}>
-        <div className="container mx-auto py-2 space-y-1 bg-white">
+      <div className={`${isOpen ? 'block' : 'hidden'}`}>
+        <div className="container mx-auto px-4 py-2 space-y-1 bg-white">
           {mainNavigation.map(item => {
             const hasChildren = Boolean(item.children && item.children.length > 0);
             const isSubmenuOpen = activeMenu === item.label;

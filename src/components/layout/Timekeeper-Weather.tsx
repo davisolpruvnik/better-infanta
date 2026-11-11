@@ -3,7 +3,7 @@ import { Icon } from '@iconify/react';
 
 // Coordinates for the REINA / Polillo region
 const LOCATIONS = {
-  Infanta: { name: 'Infanta (Pob)', lat: 14.7452, lon: 121.6492 },
+  Infanta: { name: 'Infanta (Bayan)', lat: 14.7452, lon: 121.6492 },
   Dinahican: { name: 'Dinahican', lat: 14.6937, lon: 121.7178 },
   Ungos: { name: 'Ungos Port', lat: 14.519, lon: 121.5352 },
   Umiray: { name: 'Umiray', lat: 15.199, lon: 121.4222 },
@@ -30,7 +30,7 @@ const defaultRenderIcon = (iconName, className) => (
 
 export function WeatherBar({
   renderIcon = defaultRenderIcon,
-  initialLocation = 'Polillo',
+  initialLocation = 'Infanta',
 }) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [selectedLoc, setSelectedLoc] = useState(initialLocation);
