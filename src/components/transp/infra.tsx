@@ -7,6 +7,14 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import dpwhProjectsData from '@/data/geog/infra-map/infanta_projects.json';
 import { motion, AnimatePresence } from 'motion/react';
 
+const escapeHtml = (value: string): string =>
+  value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
 export interface InfraProject {
   contractId: string;
   description: string;
@@ -169,29 +177,44 @@ export default function InfrastructureTab() {
           : 'hover:scale-105'
       }`;
 
-      pinInner.innerHTML = `
-        <!-- 1. Elevated Pin Head -->
-        <div class="flex items-center justify-center size-6 border-2 transition-all duration-300 ${
-          isSelected
-            ? 'bg-fantas-900 border-amber-400'
-            : 'bg-white border-fantas-800 group-hover:border-fantas-950'
-        }">
-          <div class="size-2 transition-colors duration-300 ${
-            isSelected ? 'bg-amber-400' : 'bg-fantas-800'
-          }"></div>
-        </div>
+      // 1. Elevated Pin Head
+      const pinHead = document.createElement('div');
+      pinHead.className = `flex items-center justify-center size-6 border-2 transition-all duration-300 ${
+        isSelected
+          ? 'bg-fantas-900 border-amber-400'
+          : 'bg-white border-fantas-800 group-hover:border-fantas-950'
+      }`;
 
-        <!-- 2. Pin Stem Needle connecting head to GPS anchor point -->
-        <div class="w-0.5 h-2 transition-colors duration-300 ${
-          isSelected ? 'bg-fantas-900' : 'bg-fantas-800/40 group-hover:bg-fantas-900'
-        }"></div>
+      const pinHeadDot = document.createElement('div');
+      pinHeadDot.className = `size-2 transition-colors duration-300 ${
+        isSelected ? 'bg-amber-400' : 'bg-fantas-800'
+      }`;
+      pinHead.appendChild(pinHeadDot);
 
-        <!-- 3. Ground Anchor Dot (Always fixed to true coordinates) -->
-        <div class="relative size-2 flex items-center justify-center">
-          ${isSelected ? '<span class="animate-ping absolute size-4 bg-amber-400 opacity-75 pointer-events-none"></span>' : ''}
-          <div class="size-1.5 ${isSelected ? 'bg-amber-500 ring-2 ring-white' : 'bg-fantas-900/60'}"></div>
-        </div>
-      `;
+      // 2. Pin Stem Needle connecting head to GPS anchor point
+      const pinStem = document.createElement('div');
+      pinStem.className = `w-0.5 h-2 transition-colors duration-300 ${
+        isSelected ? 'bg-fantas-900' : 'bg-fantas-800/40 group-hover:bg-fantas-900'
+      }`;
+
+      // 3. Ground Anchor Dot (Always fixed to true coordinates)
+      const pinAnchor = document.createElement('div');
+      pinAnchor.className = 'relative size-2 flex items-center justify-center';
+
+      if (isSelected) {
+        const ping = document.createElement('span');
+        ping.className =
+          'animate-ping absolute size-4 bg-amber-400 opacity-75 pointer-events-none';
+        pinAnchor.appendChild(ping);
+      }
+
+      const anchorDot = document.createElement('div');
+      anchorDot.className = `size-1.5 ${
+        isSelected ? 'bg-amber-500 ring-2 ring-white' : 'bg-fantas-900/60'
+      }`;
+      pinAnchor.appendChild(anchorDot);
+
+      pinInner.append(pinHead, pinStem, pinAnchor);
 
       el.appendChild(pinInner);
 
@@ -203,8 +226,8 @@ export default function InfrastructureTab() {
         className: 'font-sans',
       }).setHTML(`
         <div class="p-1 font-sans text-left max-w-[200px]">
-          <span class="text-[10px] font-axis-number-focus text-gray-400 block">${proj.contractId}</span>
-          <span class="text-xs font-axis-navbar-focus tracking-wide text-gray-900 leading-tight block mt-0.5 line-clamp-2">${proj.description}</span>
+          <span class="text-[10px] font-axis-number-focus text-gray-400 block">${escapeHtml(proj.contractId)}</span>
+          <span class="text-xs font-axis-navbar-focus tracking-wide text-gray-900 leading-tight block mt-0.5 line-clamp-2">${escapeHtml(proj.description)}</span>
           <span class="text-[11px] font-axis-number-focus text-emerald-700 block mt-1">₱${(proj.budget / 1_000_000).toFixed(2)}M</span>
         </div>
       `);

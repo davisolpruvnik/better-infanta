@@ -164,6 +164,26 @@ export function WeatherBar({
           </div>
         </div>
 
+        {/* Mobile Location Switcher — scrollable row below the weather statement */}
+        <div className="md:hidden flex items-center gap-1.5 pb-1.5 overflow-x-auto scrollbar-none text-[10px] text-gray-500">
+          <span className="shrink-0 pr-1 text-gray-400">
+            Other locations:
+          </span>
+          {Object.keys(LOCATIONS).map((locKey) => (
+            <button
+              key={locKey}
+              onClick={() => setSelectedLoc(locKey)}
+              className={`shrink-0 px-1.5 py-0.5 rounded transition-colors ${
+                selectedLoc === locKey
+                  ? 'bg-fantas-700 text-white font-medium'
+                  : 'hover:text-fantas-700 hover:bg-gray-100'
+              }`}
+            >
+              {locKey}
+            </button>
+          ))}
+        </div>
+
         {/* Expandable Multi-Day Forecast Ribbon */}
         <div
           className={`overflow-hidden transition-all duration-300 ease-in-out ${

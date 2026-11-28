@@ -166,38 +166,139 @@ export default function LandingSite() {
   return (
     <div className="relative overflow-hidden bg-fantas-50 text-slate-900 py-8 sm:py-12 md:py-20 border-b border-stone-200">
       {/* Subtle Background Accent Warmth */}
-      <div className="absolute top-0 -left-20 w-64 sm:w-96 h-64 sm:h-96 bg-amber-200/20 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 right-0 w-64 sm:w-96 h-64 sm:h-96 bg-orange-100/30 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute top-0 -left-20 w-64 sm:w-96 h-64 sm:h-96 bg-amber-200/20 blur-3xl pointer-events-none" />
+      <div className="absolute bottom-0 right-0 w-64 sm:w-96 h-64 sm:h-96 bg-orange-100/30 blur-3xl pointer-events-none" />
 
       <div className="container mx-auto px-8 relative z-10 flex flex-col gap-8 sm:gap-10 md:gap-14">
 
         {/* ========================================================= */}
         {/* 1. TOP SECTION: LOGO + BETTER INFANTA HEADER (2-PART)     */}
         {/* ========================================================= */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 items-center border-b border-stone-200 pb-8 sm:pb-10">
-
-          {/* TOP RIGHT: Better Infanta Branding Block */}
-          <div className="lg:col-span-9 text-center lg:text-left flex flex-col md:flex-row items-center justify-around gap-6 lg:gap-8">
-            {/* LOGO */}
-            <img
-              src={logoImg}
-              alt="Better Infanta Logo"
-              className="w-48 h-24 sm:w-64 sm:h-36 md:w-84 md:h-48 object-contain shrink-0"
-            />
-
-            {/* VERTICAL DIVIDER (Visible on medium/large screens) */}
-            <div className="hidden md:block w-px h-24 lg:h-32 bg-fantas-800/30 shrink-0 self-center" />
-
-            {/* HORIZONTAL DIVIDER (Visible on mobile screens) */}
-            <div className="block md:hidden w-24 h-px bg-fantas-800/30 my-2" />
-
-            {/* DESCRIPTION */}
-            <p className="text-sm sm:text-md md:text-lg lg:text-xl text-fantas-800 font-axis-subtitular-focus max-w-2xl leading-relaxed mx-auto lg:mx-0 uppercase tracking-wider">
-              A unified, community-run digital gateway for local government services,
-              transparency records, and public municipal accessibility in Infanta, Quezon.
-            </p>
+        <div className="relative  overflow-hidden bg-fantas-950 text-fantas-50
+                        px-6 py-8 sm:px-10 sm:py-10
+                        flex flex-col justify-center gap-5">
+          {/* Headline — navbar font, extra-bold; stacks and shrinks on phones */}
+          <div className="flex flex-col sm:flex-row items-center sm:items-baseline justify-center gap-2 sm:gap-3 text-center px-2 sm:px-0">
+            <span className="font-axis-wide-header tracking-wide uppercase
+                          text-[clamp(1.1rem,5.8vw,3.75rem)] sm:text-4xl lg:text-6xl text-amber-400 leading-none">
+              Magparehistro
+            </span>
+            <span className="font-axis-wide-header tracking-wide uppercase
+                          text-base sm:text-xl lg:text-2xl text-fantas-50 leading-none sm:pb-0.5">
+              Para sa 2028 Elections
+            </span>
           </div>
 
+          {/* When + Where — grouped; tight leading on phones, chip rows on desktop */}
+          <div className="flex flex-col items-center gap-1 md:gap-2">
+            {/* When */}
+            <div className="flex flex-col items-center sm:flex-row sm:flex-wrap sm:justify-center gap-1 md:gap-2">
+              {/* Mobile: consolidated inline line */}
+              <div className="md:hidden flex items-center justify-center gap-1.5 text-amber-300">
+                {getIcon('lucide:calendar', 'h-3.5 w-3.5 shrink-0 text-amber-400')}
+                <span className="text-[11px] font-axis-navbar-focus uppercase tracking-wide leading-tight text-center">
+                  Nov 10, 2026 - Jul 30, 2027 · 8AM-5PM · No Mondays
+                </span>
+              </div>
+
+              {/* Desktop (md+): label + info chips, unchanged */}
+              <div className="hidden md:flex flex-row flex-wrap items-center justify-center gap-2">
+                <span className="bg-fantas-50 text-fantas-950 text-sm font-axis-navbar-focus uppercase tracking-wider
+                              px-3 py-1.5">
+                  When
+                </span>
+                <span className="bg-amber-400 text-fantas-950 text-sm font-axis-navbar-focus uppercase leading-snug tracking-wide
+                              px-3.5 py-1.5">
+                  Nov 10, 2026 - Jul 30, 2027
+                </span>
+                <span className="bg-amber-400/85 text-fantas-950 text-sm font-axis-navbar-focus uppercase leading-snug tracking-wide
+                              px-3.5 py-1.5">
+                  8AM–5PM
+                </span>
+                <span className="bg-amber-400/85 text-fantas-950 text-sm font-axis-navbar-focus uppercase leading-snug tracking-wide
+                              px-3.5 py-1.5">
+                  Closed on Mondays
+                </span>
+              </div>
+            </div>
+
+            {/* Where */}
+            <div className="flex flex-col items-center sm:flex-row sm:flex-wrap sm:justify-center gap-1 md:gap-2">
+              {/* Mobile: consolidated inline line */}
+              <div className="md:hidden flex items-center justify-center gap-1.5 text-amber-300">
+                {getIcon('lucide:map-pin', 'h-3.5 w-3.5 shrink-0 text-amber-400')}
+                <span className="text-[11px] font-axis-navbar-focus uppercase tracking-wide leading-tight text-center">
+                  COMELEC Infanta, Infanta Municipal Hall
+                </span>
+              </div>
+
+              {/* Desktop (md+): label + info chip, unchanged */}
+              <div className="hidden md:flex flex-row flex-wrap items-center justify-center gap-2">
+                <span className="bg-fantas-50 text-fantas-950 text-sm font-axis-navbar-focus uppercase tracking-wider
+                              px-3 py-1.5">
+                  Where
+                </span>
+                <span className="bg-amber-400 text-fantas-950 text-sm font-axis-navbar-focus uppercase leading-snug tracking-wide
+                              px-3.5 py-1.5">
+                  COMELEC - Infanta, Infanta Municipal Hall
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Anong Kailangan / Sino ang Pwede — 2-up mobile, 3-up desktop */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-fantas-50/15 justify-center items-stretch">
+            {[
+              { label: 'Requirements', subs: ['Valid ID', 'PSA Birth Certificate Copy', '2x2 photo'] },
+              { label: 'Who are Qualified', subs: ['18+ years old by May 8, 2028', 'Infanta Resident', 'No prior registration'] },
+            ].map(tier => (
+              <div
+                key={tier.label}
+                className="flex flex-col justify-center text-center
+                          bg-amber-400 text-fantas-950
+                          px-2.5 py-2 sm:px-3 sm:py-3 hover:bg-amber-300 transition-colors"
+              >
+                <p className="font-axis-navbar-focus uppercase tracking-wide text-sm sm:text-md mb-0.5 sm:mb-1">
+                  {tier.label}
+                </p>
+                <ul className="flex flex-col divide-y divide-fantas-950/10">
+                  {tier.subs.map(item => (
+                    <li key={item} className="text-[11px] sm:text-xs font-axis-medium text-fantas-950/80 py-0.5 sm:py-1 leading-snug">
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+
+          {/* Services — label isolated on its own line on phones */}
+          <div className="flex flex-col items-center sm:flex-row sm:flex-wrap sm:justify-center gap-2 sm:gap-3">
+            <span className="bg-fantas-50 text-fantas-950 text-sm font-axis-navbar-focus uppercase tracking-wider
+                          px-3 py-1.5">
+              Services
+            </span>
+            {['Registration', 'Transfer', "Voter's Certificate", 'Reactivation', 'Change of Name/Correction', 'Inclusion/Reinstatement', 'Update of Records'].map(service => (
+              <span key={service} className="bg-amber-400/85 text-fantas-950 text-xs font-axis-navbar-focus uppercase leading-snug tracking-wide
+                          px-3 py-1.5">
+                {service}
+              </span>
+            ))}
+          </div>
+
+          {/* CTA row */}
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+            <Link to="/elections/voter-registration"
+                  className="bg-amber-400 text-fantas-950 font-axis-navbar-focus uppercase tracking-wider
+                             text-xs px-5 py-2.5 hover:bg-amber-300 transition-colors">
+              Details & Requirements →
+            </Link>
+            <a href="https://precise.comelec.gov.ph" target="_blank" rel="noopener noreferrer"
+               className="border border-fantas-50/30 text-fantas-50 font-axis-navbar-focus uppercase tracking-wider
+                          text-xs px-5 py-2.5 hover:border-amber-400 hover:text-amber-300 transition-colors">
+              Register Online (COMELEC)
+            </a>
+          </div>
         </div>
 
         {/* ========================================================= */}
@@ -233,7 +334,7 @@ export default function LandingSite() {
 
                 {/* 💡 LIVE SEARCH RESULTS DROPDOWN */}
                 {searchValue.trim().length > 0 && (
-                  <div className="absolute left-0 mt-2 w-full max-w-xs sm:max-w-md bg-white text-fantas-900 rounded-2xl shadow-2xl border border-stone-200 py-2 z-50 divide-y divide-stone-100 max-h-48 overflow-y-auto">
+                  <div className="absolute left-0 mt-2 w-full max-w-xs sm:max-w-md bg-white text-fantas-900  shadow-2xl border border-stone-200 py-2 z-50 divide-y divide-stone-100 max-h-48 overflow-y-auto">
                     <div className="px-3.5 py-1.5 text-[12px] font-axis-navbar-focus text-fantas-800 uppercase tracking-widest">
                       {searchResults.length} Matching Services
                     </div>
@@ -302,7 +403,7 @@ export default function LandingSite() {
                     <h3 className="text-xs sm:text-sm md:text-base font-axis-subtitular-focus uppercase tracking-wider text-fantas-800">
                       {townWeather.name}
                     </h3>
-                    <span className={`px-2 py-0.5 text-[10px] sm:text-[12px] font-axis-navbar-focus rounded-full border tracking-wider transition-colors duration-300 ${getAqiColor(townWeather.aqi)}`}>
+                    <span className={`px-2 py-0.5 text-[10px] sm:text-[12px] font-axis-navbar-focus border tracking-wider transition-colors duration-300 ${getAqiColor(townWeather.aqi)}`}>
                       AQI {townWeather.aqi}
                     </span>
                   </div>
