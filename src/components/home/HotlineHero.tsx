@@ -81,7 +81,7 @@ export default function HotlineHero() {
 
             {/* 911 Dial Number Block */}
             <div className="flex items-center justify-around sm:justify-end gap-6 z-10">
-              <span className="text-5xl sm:text-6xl font-axis-sng-indlab-value text-flamengo-50 tracking-wider">
+              <span className="text-5xl sm:text-6xl font-axis-titular-focus text-flamengo-50 tracking-wider">
                 911
               </span>
 

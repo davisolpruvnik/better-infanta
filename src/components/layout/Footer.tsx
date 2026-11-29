@@ -49,9 +49,9 @@ const Footer: React.FC = () => {
     <footer className="bg-fantas-900 text-white">
       <div className="container mx-auto px-8 pt-12 pb-8">
         <Disclaimer />
-        <div className="grid grid-cols-1 xs:grid-cols-3 md:grid-cols-3 lg:grid-cols-5 gap-6 pt-12">
-          <div className="pb-8">
-            <div className="flex items-center mb-4">
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 pt-12">
+          <div className="pb-8 text-center lg:text-left">
+            <div className="flex items-center justify-center lg:justify-start mb-4">
               {/* 💡 Checkmark Portal Logo (Lazy Loaded with pulse placeholder) */}
               <Suspense
                 fallback={
@@ -83,7 +83,7 @@ const Footer: React.FC = () => {
               </div>*/}
             </div>
 
-            <p className="font-axis-footer-focus text-fantas-50/90 tracking-wider text-sm mb-4 wrap-break-word">
+            <p className="font-axis-footer-focus text-fantas-50/90 tracking-wider text-sm mb-4 wrap-break-word lg:text-left">
               A community portal providing Infantahins, visitors, and businesses
               with information and services.
             </p>
@@ -139,16 +139,13 @@ const Footer: React.FC = () => {
             </div>
           </div>
 
-          {/* Navigation Links Columns */}
-          {footerNavigation.mainSections.map((section, index) => (
-            <div
-              key={section.title}
-              className={
-                index === 2
-                  ? 'xs:col-start-2 md:col-start-2 lg:col-start-auto'
-                  : ''
-              }
-            >
+          {/* Group 2: All navigation link sections — same widths as before, enclosed */}
+          <div className="lg:col-span-4">
+            <div className="grid grid-cols-1 xs:grid-cols-3 lg:grid-cols-4 gap-6 content-start">
+            {footerNavigation.mainSections.map(section => (
+              <div
+                key={section.title}
+              >
               <h3 className="text-lg text-fantas-900 font-axis-navbar-focus uppercase tracking-wider mb-4">
                 <span className="bg-fantas-50 px-1.5 py-0.5">
                   {section.title}
@@ -168,6 +165,8 @@ const Footer: React.FC = () => {
               </ul>
             </div>
           ))}
+            </div>
+          </div>
         </div>
 
         {/* Bottom Bar: Copyright & Standard Footer Links */}

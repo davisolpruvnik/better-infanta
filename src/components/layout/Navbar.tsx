@@ -9,6 +9,11 @@ import { WeatherBar } from './Timekeeper-Weather';
 import { LANGUAGES } from '@/i18n/languages';
 import { Menu } from '@base-ui/react';
 
+const LANGUAGE_FLAGS: Record<LanguageType, string> = {
+  en: 'circle-flags:us',
+  fil: 'circle-flags:ph',
+};
+
 // 💡 1. Lazy load the Iconify component (0% bundle tax on initial page load)
 const LazyIconify = lazy(() =>
   import('@iconify/react').then(m => ({ default: m.Icon }))
@@ -188,6 +193,7 @@ const Navbar: React.FC = () => {
                         {/* 💡 Base UI Language Selector Menu */}
                         <Menu.Root>
                           <Menu.Trigger className="flex items-center justify-between gap-2 text-sm border border-gray-300 hover:border-fantas-600 px-3 py-1 bg-white text-gray-800 focus:outline-none focus:ring-2 focus:ring-fantas-600 font-axis-navbar-focus tracking-wide transition-all cursor-pointer select-none">
+                            {LANGUAGE_FLAGS[i18n.language as LanguageType] && renderIcon(LANGUAGE_FLAGS[i18n.language as LanguageType], 'h-4 w-4 shrink-0')}
                             <span>
                               {LANGUAGES[i18n.language as LanguageType]?.nativeName || 'Select language'}
                             </span>
@@ -205,7 +211,8 @@ const Navbar: React.FC = () => {
                                       onClick={() => changeLanguage(code as LanguageType)}
                                       className="flex items-center justify-between gap-3 px-3 py-1.5 cursor-pointer text-gray-700 hover:bg-fantas-50 hover:text-fantas-950 data-[highlighted]:bg-fantas-50 data-[highlighted]:text-fantas-950 outline-none transition-colors select-none"
                                     >
-                                      <span className={isSelected ? 'font-axis-navbar-focus text-fantas-950' : 'text-gray-700'}>
+                                      <span className={`flex items-center gap-2 ${isSelected ? 'font-axis-navbar-focus text-fantas-950' : 'text-gray-700'}`}>
+                                        {renderIcon(LANGUAGE_FLAGS[code as LanguageType], 'h-4 w-4 shrink-0')}
                                         {lang.nativeName}
                                       </span>
                                       {isSelected && (
