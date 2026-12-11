@@ -130,7 +130,7 @@ export function WeatherBar({
             </span>
 
             {/* Summary Text (Dynamic Live Data) */}
-            <span className="font-axis-chunky text-gray-800">
+            <span className="font-axis-chunky text-[11px] sm:text-xs text-gray-800">
               {currentTemp}°{' '}
               <span className="text-gray-600 font-axis-book pl-1">
                 Feels like <span className="text-flamengo-800 font-axis-chunky">{feelsLike}°</span> today in
@@ -190,12 +190,12 @@ export function WeatherBar({
             isExpanded ? 'max-h-40 opacity-100 py-3 border-t border-gray-100' : 'max-h-0 opacity-0 py-0'
           }`}
         >
-          {/* Horizontal scroll on mobile, aligned on desktop */}
-          <div className="flex items-center gap-4 overflow-x-auto pb-2 scrollbar-none justify-start">
+          {/* Scroll with generous gaps on mobile; evenly spread across full width on md+ */}
+          <div className="flex items-center gap-5 md:gap-0 overflow-x-auto md:overflow-visible pb-2 md:pb-1 scrollbar-none justify-start">
             {forecastDays.map((item) => (
               <div
                 key={item.date}
-                className="flex items-center gap-1 shrink-0 pr-3 border-r border-gray-100 last:border-none"
+                className="flex items-center gap-2 shrink-0 md:shrink pr-3 md:pr-0 md:px-3 lg:px-4 first:md:pl-0 border-r border-gray-100 last:border-none md:last:pr-0"
               >
                 <div className="text-[11px] leading-tight text-gray-500 pr-2">
                   <p className="font-axis-semibold text-gray-800">{item.day}</p>
@@ -206,7 +206,7 @@ export function WeatherBar({
                   {renderIcon(item.condition.icon, 'w-5 h-5')}
                 </span>
 
-                <div className="text-xs font-semibold text-gray-800 flex items-center gap-1.5 pl-1">
+                <div className="text-xs text-gray-800 flex items-center gap-1.5">
                   <span className="text-flamengo-700 font-axis-number-focus text-[12px]">{item.max}°</span>
                   <span className="text-blue-900 font-axis-number-focus text-[12px]">{item.min}°</span>
                 </div>
@@ -215,7 +215,7 @@ export function WeatherBar({
           </div>
 
           {/* Attribution Footer */}
-          <p className="text-[10px] text-gray-400 mt-1 text-center lg:text-left">
+          <p className="text-[10px] text-gray-400 mt-2 text-center lg:text-left">
             Weather information provided by{' '}
             <span className="text-gray-600 font-medium">PAGASA / Open-Meteo</span>
           </p>

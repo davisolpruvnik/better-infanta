@@ -21,6 +21,7 @@ const StatsPage = lazy(() => import('./components/info-publico/statistics'));
 const TransparencyPage = lazy(() => import('./components/info-publico/transparency'));
 const Municipio = lazy(() => import('./pages/govs-detail/municipio'));
 const Barangays = lazy(() => import('./pages/govs-detail/barangays'));
+const WeatherFull = lazy(() => import('./pages/WeatherFull'));
 
 function App() {
   return (
@@ -61,6 +62,7 @@ function App() {
                   <Route path="/:lang/:documentSlug" element={<Document />} />
                   <Route path="/:documentSlug" element={<Document />} />
                   <Route path="/info-publico/statistics" element={<StatsPage />} />
+                  <Route path="/weather" element={<WeatherFull />} />
                   <Route
                     path="/info-publico/transparency"
                     element={<TransparencyPage />}

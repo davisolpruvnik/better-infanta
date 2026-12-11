@@ -12,6 +12,10 @@ import { Menu } from '@base-ui/react';
 const LANGUAGE_FLAGS: Record<LanguageType, string> = {
   en: 'circle-flags:us',
   fil: 'circle-flags:ph',
+  ceb: 'circle-flags:ph',
+  bcl: 'circle-flags:ph',
+  es: 'circle-flags:mx',
+  pt: 'circle-flags:br',
 };
 
 // 💡 1. Lazy load the Iconify component (0% bundle tax on initial page load)
@@ -105,7 +109,7 @@ const Navbar: React.FC = () => {
                 <li key={dest.name}>
                   <Link
                     to={dest.href}
-                    className="text-fantas-900/90 hover:text-fantas-700 font-axis-subber text-lg lowercase transition-colors relative py-1 after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[2px] after:bg-fantas-700 hover:after:w-full after:transition-all after:duration-300"
+                    className="text-fantas-900/90 hover:text-fantas-700 font-axis-subber text-base sm:text-md lowercase transition-colors relative py-1 after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[2px] after:bg-fantas-700 hover:after:w-full after:transition-all after:duration-300"
                   >
                     {dest.name}
                   </Link>

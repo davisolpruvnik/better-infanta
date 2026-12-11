@@ -83,7 +83,7 @@ function MetricItem({
           {label}
         </span>
       </div>
-      <span className="font-axis-navbar-focus text-xs sm:text-sm tracking-wider text-fantas-100 shrink-0 ml-2">
+      <span className="font-axis-navbar-focus text-sm sm:text-md tracking-wider text-fantas-100 shrink-0 ml-2">
         {value}
       </span>
     </div>
