@@ -3,6 +3,7 @@ import Section from '../ui/Section';
 import MeteoIcon from '../ui/WeatherIcon';
 import LazyIcon from '../ui/Lazying';
 import { useWeather, HourlyPoint } from '@/hooks/useWeather';
+import { Link } from 'react-router-dom';
 
 const DEFAULT_LOCATION = { lat: 14.7452, lon: 121.6492, name: 'INFANTA' };
 
@@ -369,6 +370,18 @@ export default function WeatherCardDetail() {
           </div>
         </div>
       </div>
+      <div className="w-full flex justify-center pt-8">
+          <Link
+            to="/weather"
+            className="group flex items-center gap-2 px-5 py-2 bg-fantas-900 text-fantas-100 font-axis-navbar-focus uppercase tracking-wider text-[11px] sm:text-xs transition-colors duration-200 hover:bg-fantas-800 focus-visible:outline-2 focus-visible:outline-amber-700"
+          >
+            Open Full Weather Forecast
+            <LazyIcon
+              name="mdi:arrow-right-thin"
+              className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
+            />
+          </Link>
+        </div>
     </Section>
   );
 }

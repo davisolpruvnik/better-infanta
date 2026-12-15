@@ -20,10 +20,6 @@ export const DEFAULT_WEATHER_LOCATION = 'Infanta';
 
 /** Curated Quezon towns for comparison. Keep the list short and readable. */
 export const QUEZON_LOCATIONS: WeatherLocation[] = [
-  { key: 'Infanta', name: 'Infanta', lat: 14.7452, lon: 121.6492 },
-  { key: 'Real', name: 'Real', lat: 14.6622, lon: 121.6033 },
-  { key: 'GenNakar', name: 'General Nakar', lat: 14.7667, lon: 121.6333 },
-  { key: 'Polillo', name: 'Polillo', lat: 14.71699, lon: 121.94889 },
   { key: 'Lucena', name: 'Lucena City', lat: 13.9371, lon: 121.6171 },
   { key: 'Tayabas', name: 'Tayabas', lat: 14.0258, lon: 121.5908 },
   { key: 'Pagbilao', name: 'Pagbilao', lat: 13.9756, lon: 121.7045 },
