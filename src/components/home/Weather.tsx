@@ -102,7 +102,7 @@ export default function WeatherCard() {
       }
     }
 
-    fetchWeather();
+    void fetchWeather();
   }, []);
 
   if (loading) {

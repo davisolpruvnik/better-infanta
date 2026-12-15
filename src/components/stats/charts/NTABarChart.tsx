@@ -94,7 +94,7 @@ export default function NTABarChart({
     // 1. Calculate true Provincial Median across ALL municipalities in the province
     const allDependencies = yearRecords
       .map((r) => getNTADependency(r))
-      .filter((v) => !isNaN(v) && v > 0)
+      .filter((v) => !Number.isNaN(v) && v > 0)
       .sort((a, b) => a - b);
 
     const mid = Math.floor(allDependencies.length / 2);

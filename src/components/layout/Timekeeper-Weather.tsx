@@ -64,7 +64,7 @@ export function WeatherBar({
       }
     }
 
-    fetchWeather();
+    void fetchWeather();
     return () => {
       isMounted = false;
     };

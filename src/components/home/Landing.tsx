@@ -88,7 +88,7 @@ export default function LandingSite() {
       }
     }
 
-    loadAllYamlServices();
+    void loadAllYamlServices();
 
     return () => {
       isMounted = false;

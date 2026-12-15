@@ -17,7 +17,7 @@ export default function VisitorCounter() {
         const now = Date.now();
         const TWENTY_FOUR_HOURS = 24 * 60 * 60 * 1000;
 
-        const isUniqueVisit = !lastVisit || now - parseInt(lastVisit, 10) > TWENTY_FOUR_HOURS;
+        const isUniqueVisit = !lastVisit || now - Number.parseInt(lastVisit, 10) > TWENTY_FOUR_HOURS;
 
         // 💡 Only increment (/up) if unique; otherwise just read (/visits)
         const endpoint = isUniqueVisit
@@ -40,7 +40,7 @@ export default function VisitorCounter() {
 
           const fallbackCountKey = `${baseNamespace}_fallback_count`;
           const currentLocal = localStorage.getItem(fallbackCountKey);
-          let nextLocal = currentLocal ? parseInt(currentLocal, 10) : 1420;
+          let nextLocal = currentLocal ? Number.parseInt(currentLocal, 10) : 1420;
 
           if (isUniqueVisit) {
             nextLocal += 1;
@@ -54,7 +54,7 @@ export default function VisitorCounter() {
         }
       }
 
-      handleVisitorCount();
+      void handleVisitorCount();
     }, []);
 
   if (loading) {

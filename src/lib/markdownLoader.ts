@@ -55,10 +55,10 @@ export async function loadMarkdownContent(
     );
     const content = interpolate(module.default, data);
 
-    const titleMatch = content.match(/^#\s+(.+)$/m);
+    const titleMatch = content.match(/^#[ \t]+(.+)$/m);
     const title = titleMatch ? titleMatch[1] : undefined;
 
-    const descriptionMatch = content.match(/^#\s+.+$\n\n(.+?)(?:\n\n|$)/s);
+    const descriptionMatch = content.match(/^#[ \t]+.+\n\n([\s\S]*?)(?=\n\n|$)/);
     const description = descriptionMatch
       ? descriptionMatch[1].replace(/^>\s*/, '').trim()
       : undefined;

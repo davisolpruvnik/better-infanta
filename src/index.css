@@ -2,11 +2,11 @@
 @import 'tw-animate-css';
 @plugin '@tailwindcss/typography';
 
-@source '../node_modules/@bettergov/kapwa/dist';
 @import '@bettergov/kapwa/styles';
 @import 'shadcn/tailwind.css';
 @import 'leaflet/dist/leaflet.css';
 @import './fonts.css';
+@source '../node_modules/@bettergov/kapwa/dist';
 
 @custom-variant dark (&:is(.dark *));
 

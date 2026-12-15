@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import path from 'path';
 import { visualizer } from 'rollup-plugin-visualizer';
-import { execSync } from 'child_process';
+import { execFileSync } from 'child_process';
 
 // 💡 Helper to get commit hash (Cloudflare Pages or local git fallback)
 const getCommitHash = () => {
@@ -11,7 +11,7 @@ const getCommitHash = () => {
     return process.env.CF_PAGES_COMMIT_SHA.slice(0, 7);
   }
   try {
-    return execSync('git rev-parse --short HEAD').toString().trim();
+    return execFileSync('git', ['rev-parse', '--short', 'HEAD'], { shell: false }).toString().trim();
   } catch {
     return 'dev';
   }

@@ -82,7 +82,7 @@ export default function DocumentFees({ categoryType }: DocumentFeesProps) {
       }
     };
 
-    loadContent();
+    void loadContent();
   }, [documentSlug, category, categoryType]);
 
   if (loading) {

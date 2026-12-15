@@ -114,7 +114,7 @@ export default function TideCard({ className = '' }: { className?: string }) {
       }
     }
 
-    fetchTides();
+    void fetchTides();
   }, []);
 
   // 💡 1. Calculate Tidal Extrema

@@ -206,7 +206,7 @@ export default function Barangays() {
         if (py > fMaxY) fMaxY = py;
       });
 
-      if (!isFinite(fMinX) || !isFinite(fMinY)) {
+      if (!Number.isFinite(fMinX) || !Number.isFinite(fMinY)) {
         fMinX = 400; fMaxX = 400; fMinY = 300; fMaxY = 300;
       }
 
@@ -234,7 +234,7 @@ export default function Barangays() {
       f => normalizeName(f.geoName) === normalizeName(targetName)
     );
 
-    if (active && active.bounds && isFinite(active.bounds.cx) && isFinite(active.bounds.cy) && !isInsetSector(active.geoName)) {
+    if (active && active.bounds && Number.isFinite(active.bounds.cx) && Number.isFinite(active.bounds.cy) && !isInsetSector(active.geoName)) {
       const targetK = Math.min(
         Math.max(800 / (active.bounds.w + 140), 600 / (active.bounds.h + 140)),
         3.5
@@ -243,7 +243,7 @@ export default function Barangays() {
       const targetX = 400 - active.bounds.cx * targetK;
       const targetY = 300 - active.bounds.cy * targetK;
 
-      if (isFinite(targetX) && isFinite(targetY) && isFinite(targetK)) {
+      if (Number.isFinite(targetX) && Number.isFinite(targetY) && Number.isFinite(targetK)) {
         setTransform({ x: targetX, y: targetY, k: targetK });
       }
     } else {

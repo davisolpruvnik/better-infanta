@@ -185,7 +185,13 @@ export default function BanknoteTreemap({ record }: BanknoteTreemapProps) {
   return (
     <div
       className="bg-white border border-slate-200 p-6 space-y-4"
+      role="button"
+      tabIndex={0}
+      aria-label="Clear selected tile"
       onClick={() => setActiveTile(null)}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') setActiveTile(null);
+      }}
     >
       {/* Header & Controls */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center pb-3 border-b border-slate-100 gap-3">
@@ -359,7 +365,13 @@ export default function BanknoteTreemap({ record }: BanknoteTreemapProps) {
           {/* Floating Tooltip (Tap-able with Close button on touchscreens) */}
           {activeTile && (
             <div
+              role="dialog"
+              aria-label="Tile details"
               onClick={(e) => e.stopPropagation()}
+              onKeyDown={(e) => {
+                e.stopPropagation();
+                if (e.key === 'Escape') setActiveTile(null);
+              }}
               className="absolute top-2 right-2 bg-slate-900/95 backdrop-blur-xs text-white p-3  border border-slate-700 text-xs space-y-1 z-30 pointer-events-auto min-w-[190px] max-w-[240px] animate-in fade-in zoom-in-95 duration-150"
             >
               {/* Header with Title and Close Button (✕) */}
@@ -422,7 +434,8 @@ export default function BanknoteTreemap({ record }: BanknoteTreemapProps) {
           .map((item) => {
             const isSelected = activeTile?.id === item.id;
             return (
-              <div
+              <button
+                type="button"
                 key={item.id}
                 onClick={(e) => {
                   e.stopPropagation();
@@ -441,15 +454,15 @@ export default function BanknoteTreemap({ record }: BanknoteTreemapProps) {
                 />
 
                 {/* Content Container */}
-                <div className="flex-1 min-w-0 flex items-center justify-between gap-2.5">
+                <span className="flex-1 min-w-0 flex items-center justify-between gap-2.5">
                   <p className="font-axis-navbar-focus uppercase tracking-wide text-fantas-950/70 line-clamp-2 leading-snug text-[10.5px] lg:text-[12px] min-w-0 flex-1 text-pretty">
                     {item.name}
                   </p>
                   <p className="font-axis-sng-indlab-value text-fantas-900 text-sm sm:text-lg shrink-0 text-right tracking-wide">
                     ₱{item.value.toFixed(2)}
                   </p>
-                </div>
-              </div>
+                </span>
+              </button>
             );
           })}
       </div>

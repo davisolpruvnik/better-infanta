@@ -112,7 +112,8 @@ export default function BarangayCensusTab() {
             {filteredBarangays.map((brgy) => {
               const isSelected = selectedBarangayId === brgy.id;
               return (
-                <div
+                <button
+                  type="button"
                   key={brgy.id}
                   onClick={() => setSelectedBarangayId(brgy.id)}
                   className={`p-3.5 border transition-all cursor-pointer text-left ${
@@ -121,13 +122,13 @@ export default function BarangayCensusTab() {
                       : 'border-slate-100 hover:border-slate-300 bg-white hover:bg-slate-50'
                   }`}
                 >
-                  <h4
+                  <span
                     className={`font-axis-navbar-focus uppercase tracking-wide text-sm ${
                       isSelected ? 'text-fantas-800 font-bold' : 'text-slate-800'
                     }`}
                   >
                     {brgy.name}
-                  </h4>
+                  </span>
 
                   <p className="text-xs text-slate-500 font-axis-subtitular-focus tracking-wide mt-0.5 truncate">
                     Capt. {brgy.captain} <span className="text-slate-400">({brgy.term} term)</span>
@@ -144,7 +145,7 @@ export default function BarangayCensusTab() {
                       </span>
                     </div>
                   </div>
-                </div>
+                </button>
               );
             })}
           </div>

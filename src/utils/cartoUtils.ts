@@ -2,7 +2,7 @@
  * Fisher-Jenks Natural Breaks Classification (5-bin optimization by default)
  */
 export function getJenksBreaks(data: number[], nClasses = 5): number[] {
-  const valid = data.filter(d => typeof d === 'number' && !isNaN(d) && d > 0);
+  const valid = data.filter(d => typeof d === 'number' && !Number.isNaN(d) && d > 0);
   if (valid.length === 0) return [70, 75, 80, 85, 90, 95];
 
   const sorted = [...valid].sort((a, b) => a - b);

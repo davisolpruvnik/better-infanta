@@ -77,7 +77,7 @@ export function parseServiceDocument(
 ): ParsedServiceDoc {
   let fallbackTitle = titleFromLoader;
   if (rawMarkdown) {
-    const h1Match = rawMarkdown.match(/^#\s+(.+)$/m);
+    const h1Match = rawMarkdown.match(/^#[ \t]+(.+)$/m);
     fallbackTitle = h1Match ? h1Match[1].trim() : formatSlugToTitle(titleFromLoader);
   }
 
@@ -159,7 +159,7 @@ export function parseServiceDocument(
 
     // 💡 Dedicated Safe Parser for regulatory_fees block
     const regulatory_fees: RegulatoryFeeCategory[] = [];
-    const feeBlockMatch = frontmatterText.match(/regulatory_fees:\s*([\s\S]*?)(?=\n[a-zA-Z0-9_]+:|$)/);
+    const feeBlockMatch = frontmatterText.match(/regulatory_fees:[ \t]*\n((?:[ \t]+[^\n]*\n?)+)/);
 
     if (feeBlockMatch) {
       const feeLines = feeBlockMatch[1].split('\n');
@@ -172,7 +172,7 @@ export function parseServiceDocument(
 
         if (t.includes('category:')) {
           if (curCat) regulatory_fees.push(curCat);
-          const name = t.replace(/.*category:\s*/, '').replace(/^["']|["']$/g, '').trim();
+          const name = t.replace(/.*?category:[ \t]*/, '').replace(/^["']|["']$/g, '').trim();
           curCat = { category: name, items: [] };
           curItem = null;
           continue;
@@ -180,14 +180,14 @@ export function parseServiceDocument(
 
         if (t.includes('name:')) {
           if (!curCat) curCat = { category: 'General', items: [] };
-          const name = t.replace(/.*name:\s*/, '').replace(/^["']|["']$/g, '').trim();
+          const name = t.replace(/.*?name:[ \t]*/, '').replace(/^["']|["']$/g, '').trim();
           curItem = { name, price: '' };
           curCat.items.push(curItem);
           continue;
         }
 
         if (t.includes('price:') && curItem) {
-          const price = t.replace(/.*price:\s*/, '').replace(/^["']|["']$/g, '').trim();
+          const price = t.replace(/.*?price:[ \t]*/, '').replace(/^["']|["']$/g, '').trim();
           curItem.price = price;
           continue;
         }

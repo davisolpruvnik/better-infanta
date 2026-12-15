@@ -102,7 +102,7 @@ export function useBLGFParquet(customUrl?: string) {
       }
     }
 
-    loadParquet();
+    void loadParquet();
 
     return () => {
       isMounted = false;

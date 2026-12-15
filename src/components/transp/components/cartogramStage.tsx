@@ -201,7 +201,7 @@ export function useGeoJsonProjection<T extends { barangay: string }>(
       const targetX = 400 - (minX + w / 2) * targetK;
       const targetY = 300 - (minY + h / 2) * targetK;
 
-      if (isFinite(targetX) && isFinite(targetY) && isFinite(targetK)) {
+      if (Number.isFinite(targetX) && Number.isFinite(targetY) && Number.isFinite(targetK)) {
         setTransform({ x: targetX, y: targetY, k: targetK });
       }
     }

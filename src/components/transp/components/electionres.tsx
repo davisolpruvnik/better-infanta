@@ -68,7 +68,7 @@ function getTandemColor(winnerStr?: string): string {
 }
 
 function getDivergingColor(pct?: number, cutoffs?: { c1: number; c2: number; c3: number }): string {
-  if (pct === undefined || isNaN(pct) || pct <= 0) return '#cbd5e1';
+  if (pct === undefined || Number.isNaN(pct) || pct <= 0) return '#cbd5e1';
   const c = cutoffs || { c1: 54, c2: 59, c3: 65 };
   if (pct >= c.c2) return '#6d28d9';
   if (pct >= c.c1) return '#8b5cf6';
@@ -144,7 +144,7 @@ export default function ElectionResultsTab() {
     const targetKey = mode === 'vice_mayor' ? 'diverging_vice_mayor_pct' : 'diverging_mayor_pct';
     const values = geoJson.features
       .map((f: any) => Number(f.properties?.[targetKey]))
-      .filter((v: number) => !isNaN(v) && v > 0);
+      .filter((v: number) => !Number.isNaN(v) && v > 0);
 
     if (values.length === 0) return { baseMax: 65, c1: 55, c2: 60 };
     const peaks = values.map((v: number) => Math.max(v, 100 - v));

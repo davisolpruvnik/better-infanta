@@ -195,7 +195,7 @@ export function useWeather(location: LocationConfig) {
       }
     }
 
-    fetchWeatherData();
+    void fetchWeatherData();
 
     return () => {
       isMounted = false;
