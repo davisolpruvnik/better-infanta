@@ -71,7 +71,7 @@ export default function WeatherFull() {
               </p>
             </div>
 
-            <p className="text-center text-sm text-gray-700 mt-3 font-axis-navbar-focus tracking-wide">
+            <p className="text-center text-sm text-gray-700 my-4 font-axis-navbar-focus tracking-wide">
               {data ? (
                 <>
                   min <span className="font-axis-titular-focus text-accent-700"><AnimateNumber value={data?.minTemp ?? null} suffix="°" /></span>
@@ -83,13 +83,15 @@ export default function WeatherFull() {
               )}
             </p>
 
-            <div className="border-t border-gray-900/15 mt-4 pt-3 lg:mt-auto">
-              <dl className="grid grid-cols-4 gap-2">
+            <div className="border-t border-gray-900/15 mt-5 pt-4 lg:mt-auto">
+              <dl className="grid grid-cols-4 gap-x-2 gap-y-4">
                 {[
-                  { label: 'Rain', icon: 'lucide:cloud-rain', value: data?.rainChance ?? null, suffix: '%' },
-                  { label: 'Wind', icon: 'lucide:wind', value: data?.windSpeed ?? null, suffix: ' kph' },
-                  { label: 'Gusts', icon: 'lucide:wind', value: data?.windGusts ?? null, suffix: ' kph' },
-                  { label: 'Humidity', icon: 'lucide:droplets', value: data?.humidity ?? null, suffix: '%' },
+                  { label: 'Rain', icon: 'carbon:rain', value: data?.rainChance ?? null, suffix: '%' },
+                  { label: 'Wind', icon: 'coolicons:wind-sharp', value: data?.windSpeed ?? null, suffix: ' kph' },
+                  { label: 'Gusts', icon: 'carbon:wind-gusts', value: data?.windGusts ?? null, suffix: ' kph' },
+                  { label: 'Humidity', icon: 'hugeicons:droplets', value: data?.humidity ?? null, suffix: '%' },
+                  { label: 'Visibility', icon: 'heroicons:eye-solid', value: data?.visibility ?? null, suffix: ' km' },
+                  { label: 'UV Index', icon: 'heroicons:sun-16-solid', value: data?.uvIndex ?? null, suffix: '' },
                 ].map(item => (
                   <div key={item.label} className="flex flex-col items-center gap-0.5 text-center">
                     <dt className="text-[9px] uppercase tracking-wider text-gray-500 font-axis-navbar-focus">
@@ -103,6 +105,32 @@ export default function WeatherFull() {
                     </dd>
                   </div>
                 ))}
+                <div className="flex flex-col items-center gap-0.5 text-center">
+                  <dt className="text-[9px] uppercase tracking-wider text-gray-500 font-axis-navbar-focus">Sun</dt>
+                  <dd className="flex items-center gap-2.5 font-axis-titular-focus text-sm text-gray-800">
+                    <span className="flex items-center gap-0.5">
+                      <Icon icon="griddy-icons:sunrise-filled" className="h-3.5 w-3.5 text-flamengo-700 shrink-0" />
+                      {data?.sunrise ?? '--:--'}
+                    </span>
+                    <span className="flex items-center gap-0.5">
+                      <Icon icon="griddy-icons:sunset-filled" className="h-3.5 w-3.5 text-accent-700 shrink-0" />
+                      {data?.sunset ?? '--:--'}
+                    </span>
+                  </dd>
+                </div>
+                <div className="flex flex-col items-center gap-0.5 text-center">
+                  <dt className="text-[9px] uppercase tracking-wider text-gray-500 font-axis-navbar-focus">Direction</dt>
+                  <dd className="flex items-center gap-1">
+                    <Icon
+                      icon="griddy-icons:navigation-filled"
+                      className="h-3.5 w-3.5 text-fantas-700 shrink-0"
+                      style={{ transform: `rotate(${data?.windDirection ?? 0}deg)` }}
+                    />
+                    <span className="font-axis-titular-focus text-sm tracking-wide text-gray-800">
+                      {['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'][Math.round((data?.windDirection ?? 0) / 22.5) % 16] ?? '—'}
+                    </span>
+                  </dd>
+                </div>
               </dl>
             </div>
           </div>

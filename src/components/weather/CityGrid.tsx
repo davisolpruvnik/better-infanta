@@ -115,7 +115,7 @@ export function CityGrid({
           key={g.id}
           onClick={() => setGroupAndReset(g.id)}
           aria-pressed={group === g.id}
-          className={`text-[11px] uppercase tracking-wider font-axis-navbar-focus px-3 py-1.5 rounded-full transition-colors ${
+          className={`text-[11px] uppercase tracking-wider font-axis-navbar-focus px-3 py-1.5 transition-colors ${
             group === g.id
               ? 'bg-fantas-800 text-white'
               : 'bg-gray-100 text-gray-600 hover:bg-fantas-50 hover:text-fantas-800'
@@ -133,7 +133,7 @@ export function CityGrid({
         {groupTabs}
         <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2.5">
           {source.slice(page * PER_PAGE, page * PER_PAGE + PER_PAGE).map(l => (
-            <div key={l.key} className="aspect-square rounded-lg bg-gray-100 animate-pulse" />
+            <div key={l.key} className="aspect-square bg-gray-100 animate-pulse" />
           ))}
         </div>
       </div>
@@ -152,7 +152,7 @@ export function CityGrid({
               key={c.key}
               onClick={() => onSelect(c.key)}
               aria-pressed={isActive}
-              className={`flex flex-col items-center justify-center gap-1 text-center rounded-lg p-4 transition-colors ${
+              className={`flex flex-col items-center justify-center gap-1 text-center p-4 transition-colors ${
                 isActive
                   ? 'bg-fantas-800 text-white ring-2 ring-fantas-700 ring-offset-1'
                   : 'bg-gray-50 text-gray-800 hover:bg-fantas-50'
@@ -173,19 +173,19 @@ export function CityGrid({
                 {c.heat === null ? '' : (
                   <>
                     Feels like{' '}
-                    <span className={`font-axis-number-focus ${isActive ? 'text-rose-300' : 'text-rose-600'}`}>
+                    <span className={`font-axis-number-focus ${isActive ? 'text-flamengo-300' : 'text-flamengo-600'}`}>
                       <AnimateNumber value={c.heat} suffix="°" />
                     </span>
                   </>
                 )}
               </span>
-              <span className="text-[10px] flex items-center gap-1 font-axis-titular-focus">
-                <span className="inline-flex items-center gap-0.5 text-blue-800">
-                  <span className={`size-1.5 rounded-[1px] ${isActive ? 'bg-blue-300' : 'bg-blue-500'}`} />
+              <span className="text-[10px] flex items-center gap-2 font-axis-titular-focus">
+                <span className={`inline-flex items-center gap-1 ${isActive ? 'text-accent-200' : 'text-accent-700'}`}>
+                  <span className={`size-2 ${isActive ? 'bg-accent-200' : 'bg-accent-500'}`} />
                   <AnimateNumber value={c.min} suffix="°" />
                 </span>
-                <span className="inline-flex items-center gap-0.5 text-rose-700">
-                  <span className={`size-1.5 rounded-[1px] ${isActive ? 'bg-rose-300' : 'bg-rose-500'}`} />
+                <span className={`inline-flex items-center gap-1 ${isActive ? 'text-flamengo-300' : 'text-flamengo-600'}`}>
+                  <span className={`size-2 ${isActive ? 'bg-flamengo-300' : 'bg-flamengo-500'}`} />
                   <AnimateNumber value={c.max} suffix="°" />
                 </span>
               </span>
@@ -202,7 +202,7 @@ export function CityGrid({
               onClick={() => setPage(i)}
               aria-label={`Page ${i + 1}`}
               aria-current={page === i}
-              className={`size-2 rounded-full transition-colors ${
+              className={`size-2 transition-colors ${
                 page === i ? 'bg-fantas-700' : 'bg-gray-300 hover:bg-gray-400'
               }`}
             />

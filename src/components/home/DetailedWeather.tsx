@@ -196,7 +196,7 @@ function HourlyChart({ hourly }: { hourly: HourlyPoint[] }) {
 
                 {/* Undistorted CSS dual-ring marker (stays a circle on all screen sizes) */}
                 <div className="absolute -translate-x-1/2 -translate-y-1/2 flex items-center justify-center">
-                  <span className="size-2.5 rounded-full bg-white border-2 border-amber-700 " />
+                  <span className="size-2.5 bg-white border-2 border-amber-700 " />
                 </div>
               </div>
             ))}

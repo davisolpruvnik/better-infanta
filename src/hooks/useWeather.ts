@@ -27,6 +27,9 @@ export interface ProcessedWeatherData {
   rainChance: number;
   windSpeed: number;
   windGusts: number;
+  windDirection: number;
+  visibility: number;
+  uvIndex: number;
   aqi: number;
   weatherCode: number;
   isDay: boolean;
@@ -60,8 +63,8 @@ export function useWeather(location: LocationConfig) {
         const weatherParams = new URLSearchParams({
           latitude: location.lat.toString(),
           longitude: location.lon.toString(),
-          current: 'temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m,wind_gusts_10m,is_day',
-          hourly: 'temperature_2m',
+          current: 'temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m,is_day',
+          hourly: 'temperature_2m,uv_index,visibility',
           daily: 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,rain_sum,sunrise,sunset,sunshine_duration,shortwave_radiation_sum',
           wind_speed_unit: 'kmh',
           timezone: 'Asia/Manila',
@@ -106,6 +109,10 @@ export function useWeather(location: LocationConfig) {
         nextHour.setMinutes(0, 0, 0);
         nextHour.setHours(nextHour.getHours() + 1);
         const nextHourMs = nextHour.getTime();
+
+        const nowHourMs = new Date().setMinutes(0, 0, 0);
+        let hourIdx = hourlyTimes.findIndex(t => new Date(t).getTime() >= nowHourMs);
+        if (hourIdx === -1) hourIdx = 0;
 
         let startIdx = hourlyTimes.findIndex((t) => new Date(t).getTime() >= nextHourMs);
         if (startIdx === -1) startIdx = 0;
@@ -168,6 +175,9 @@ export function useWeather(location: LocationConfig) {
           maxTemp: Math.round(daily?.temperature_2m_max?.[0] ?? 31),
           humidity: Math.round(current?.relative_humidity_2m ?? 75),
           precipitation: Math.round(current?.precipitation ?? 0),
+          windDirection: Math.round(current?.wind_direction_10m ?? 0),
+          visibility: Math.round((hourly?.visibility?.[hourIdx] ?? 20000) / 100) / 10, // meters → km, 1dp
+          uvIndex: Math.round((hourly?.uv_index?.[hourIdx] ?? 0) * 10) / 10,
           rainChance: Math.round(daily?.precipitation_probability_max?.[0] ?? 20),
           windSpeed: Math.round(current?.wind_speed_10m ?? 12),
           windGusts: Math.round(current?.wind_gusts_10m ?? 18),

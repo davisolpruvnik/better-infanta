@@ -77,8 +77,17 @@ export function WeatherChart({ location }: { location: { lat: number; lon: numbe
 
   const active = SERIES.filter(s => !hidden.includes(s.id));
 
-  if (!series.length) {
-    return <div className="h-[220px] animate-pulse bg-gray-100" />;
+      if (!series.length) {
+    return (
+      <div className="flex flex-col gap-3">
+        {/* reserve the series-toggle row's height */}
+        <div className="h-7" />
+        {/* reserve the chart's exact height */}
+        <div className="h-[220px] animate-pulse bg-gray-100" />
+        {/* reserve the caption line */}
+        <div className="h-[10px]" />
+      </div>
+    );
   }
 
   return (
@@ -115,14 +124,14 @@ export function WeatherChart({ location }: { location: { lat: number; lon: numbe
           <XAxis
             dataKey="time"
             ticks={series.filter((_, i) => i % 4 === 1).map(p => p.time)}
-            tick={{ fontSize: 9, fill: '#94a3b8', className: 'font-axis-navbar-focus' }}
+            tick={{ fontSize: 10, fill: '#94a3b8', className: 'font-axis-sng-indlab-value' }}
             axisLine={false}
             tickLine={false}
           />
           <YAxis
             width={34}
             domain={['auto', 'auto']}
-            tick={{ fontSize: 9, fill: '#94a3b8', className: 'font-axis-navbar-focus' }}
+            tick={{ fontSize: 10, fill: '#94a,3b8', className: 'font-axis-navbar-focus' }}
             axisLine={false}
             tickLine={false}
           />
