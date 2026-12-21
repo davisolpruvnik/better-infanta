@@ -14,6 +14,25 @@ export interface RequirementGroup {
   items: string[];
 }
 
+/** First `# Heading` line — linear scan, no backtracking regex. */
+function firstHeading(markdown: string): string | undefined {
+  for (const line of markdown.split('\n')) {
+    if (line.charAt(0) !== '#') continue;
+    if (line.charAt(1) !== ' ' && line.charAt(1) !== '\t') continue;
+    const text = line.slice(1).trim();
+    if (text) return text;
+  }
+  return undefined;
+}
+
+/** Reads `key: value` from a frontmatter-indented line without lazy regex. */
+function readYamlField(line: string, key: string): string {
+  const marker = `${key}:`;
+  const at = line.indexOf(marker);
+  const raw = at === -1 ? line : line.slice(at + marker.length);
+  return raw.trim().replace(/^["']|["']$/g, '').trim();
+}
+
 export interface ProcessedStep {
   id: number;
   level: number;
@@ -77,8 +96,7 @@ export function parseServiceDocument(
 ): ParsedServiceDoc {
   let fallbackTitle = titleFromLoader;
   if (rawMarkdown) {
-    const h1Match = rawMarkdown.match(/^#[ \t]+(.+)$/m);
-    fallbackTitle = h1Match ? h1Match[1].trim() : formatSlugToTitle(titleFromLoader);
+    fallbackTitle = firstHeading(rawMarkdown) ?? formatSlugToTitle(titleFromLoader);
   }
 
   if (!rawMarkdown || typeof rawMarkdown !== 'string' || !rawMarkdown.trim().startsWith('---')) {
@@ -110,7 +128,7 @@ export function parseServiceDocument(
     const frontmatterText = parts[1];
     const remainingMarkdown = parts.slice(2).join('---').trim();
 
-    const data: Record<string, any> = {};
+    const data: Record<string, string | string[]> = {};
     const lines = frontmatterText.split('\n');
 
     let currentKey = '';
@@ -172,7 +190,7 @@ export function parseServiceDocument(
 
         if (t.includes('category:')) {
           if (curCat) regulatory_fees.push(curCat);
-          const name = t.replace(/.*?category:[ \t]*/, '').replace(/^["']|["']$/g, '').trim();
+          const name = readYamlField(t, 'category');
           curCat = { category: name, items: [] };
           curItem = null;
           continue;
@@ -180,14 +198,14 @@ export function parseServiceDocument(
 
         if (t.includes('name:')) {
           if (!curCat) curCat = { category: 'General', items: [] };
-          const name = t.replace(/.*?name:[ \t]*/, '').replace(/^["']|["']$/g, '').trim();
+          const name = readYamlField(t, 'name');
           curItem = { name, price: '' };
           curCat.items.push(curItem);
           continue;
         }
 
         if (t.includes('price:') && curItem) {
-          const price = t.replace(/.*?price:[ \t]*/, '').replace(/^["']|["']$/g, '').trim();
+          const price = readYamlField(t, 'price');
           curItem.price = price;
           continue;
         }

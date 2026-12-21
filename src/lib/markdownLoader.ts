@@ -23,6 +23,38 @@ export interface MarkdownContent {
   data?: Record<string, unknown>;
 }
 
+/** First `# Heading` line — linear scan, no backtracking regex. */
+function firstHeading(markdown: string): string | undefined {
+  for (const line of markdown.split('\n')) {
+    if (line.charAt(0) !== '#') continue;
+    if (line.charAt(1) !== ' ' && line.charAt(1) !== '\t') continue;
+    const text = line.slice(1).trim();
+    if (text) return text;
+  }
+  return undefined;
+}
+
+/** First paragraph after the `# Heading` line. */
+function firstParagraphAfterHeading(markdown: string): string | undefined {
+  const lines = markdown.split('\n');
+  const isHeading = (line: string) =>
+    line.charAt(0) === '#' && (line.charAt(1) === ' ' || line.charAt(1) === '\t');
+  let i = lines.findIndex(isHeading);
+  if (i === -1) return undefined;
+
+  for (i += 1; i < lines.length && lines[i].trim() === ''; i += 1) {
+    // skip blank lines between the heading and the first paragraph
+  }
+
+  const paragraph: string[] = [];
+  for (; i < lines.length && lines[i].trim() !== ''; i += 1) {
+    paragraph.push(lines[i]);
+  }
+
+  const text = paragraph.join(' ').replace(/^>\s*/, '').trim();
+  return text || undefined;
+}
+
 /**
  * Loads markdown content from the appropriate content directory.
  * Also attempts to load a companion JSON file (same slug) for template
@@ -55,13 +87,8 @@ export async function loadMarkdownContent(
     );
     const content = interpolate(module.default, data);
 
-    const titleMatch = content.match(/^#[ \t]+(.+)$/m);
-    const title = titleMatch ? titleMatch[1] : undefined;
-
-    const descriptionMatch = content.match(/^#[ \t]+.+\n\n([\s\S]*?)(?=\n\n|$)/);
-    const description = descriptionMatch
-      ? descriptionMatch[1].replace(/^>\s*/, '').trim()
-      : undefined;
+    const title = firstHeading(content);
+    const description = firstParagraphAfterHeading(content);
 
     return { content, title, description, data };
   } catch (error) {

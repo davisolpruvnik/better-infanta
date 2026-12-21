@@ -5,16 +5,28 @@ import path from 'path';
 import { visualizer } from 'rollup-plugin-visualizer';
 import { execFileSync } from 'child_process';
 
+// 💡 Fixed absolute locations only — never resolve `git` through $PATH
+const GIT_BINARIES = ['/usr/bin/git', '/usr/local/bin/git', '/opt/homebrew/bin/git'] as const;
+
 // 💡 Helper to get commit hash (Cloudflare Pages or local git fallback)
-const getCommitHash = () => {
-  if (process.env.CF_PAGES_COMMIT_SHA) {
-    return process.env.CF_PAGES_COMMIT_SHA.slice(0, 7);
+const getCommitHash = (): string => {
+  const sha = process.env.CF_PAGES_COMMIT_SHA;
+  if (sha) {
+    return sha.slice(0, 7);
   }
-  try {
-    return execFileSync('git', ['rev-parse', '--short', 'HEAD'], { shell: false }).toString().trim();
-  } catch {
-    return 'dev';
+  for (const gitPath of GIT_BINARIES) {
+    try {
+      return execFileSync(gitPath, ['rev-parse', '--short', 'HEAD'], {
+        shell: false,
+        stdio: ['ignore', 'pipe', 'ignore'],
+      })
+        .toString()
+        .trim();
+    } catch {
+      // Binary missing or not a git checkout — try the next fixed location.
+    }
   }
+  return 'dev';
 };
 
 // https://vite.dev/config/
