@@ -73,11 +73,6 @@ export default function CmciAnalyticsSection({ data = INFANTA_CMCI_DATA }: CmciA
     });
   };
 
-  const activeCount = useMemo(
-    () => Object.values(activePillars).filter(Boolean).length,
-    [activePillars]
-  );
-
   // Flatten Data for Recharts
   const chartData = useMemo(() => {
     return data.map((d) => ({

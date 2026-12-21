@@ -10,7 +10,6 @@ import {
   useGeoJsonProjection,
   useCartogramSelection,
   LazyIcon,
-  normalizeName,
 } from './cartogramStage';
 
 export type ResultsMode = 'tandem' | 'mayor' | 'vice_mayor';
@@ -141,9 +140,14 @@ export default function ElectionResultsTab() {
 
   const scaleMetrics = useMemo(() => {
     if (!geoJson?.features) return { baseMax: 65, c1: 55, c2: 60 };
-    const targetKey = mode === 'vice_mayor' ? 'diverging_vice_mayor_pct' : 'diverging_mayor_pct';
     const values = geoJson.features
-      .map((f: any) => Number(f.properties?.[targetKey]))
+      .map((f: any) =>
+        Number(
+          mode === 'vice_mayor'
+            ? f.properties?.diverging_vice_mayor_pct
+            : f.properties?.diverging_mayor_pct
+        )
+      )
       .filter((v: number) => !Number.isNaN(v) && v > 0);
 
     if (values.length === 0) return { baseMax: 65, c1: 55, c2: 60 };

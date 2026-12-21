@@ -226,7 +226,7 @@ export default function TideCard({ className = '' }: { className?: string }) {
       .filter(e => e.type === 'HIGH')
       .slice(0, 2)
       .map((e) => {
-        const i = (e as any).idx;
+        const i = e.idx;
         const prev = heights[i - 1];
         const curr = heights[i];
         const next = heights[i + 1];

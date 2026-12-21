@@ -1,5 +1,5 @@
 // src/pages/Barangays.tsx
-import { useState, lazy, Suspense, useMemo, useRef, useCallback } from 'react';
+import { useState, useMemo, useRef, useCallback } from 'react';
 import Section from '@/components/ui/Section';
 import Breadcrumbsless from '@/components/ui/BreadcrumbsLess';
 import SEO from '@/components/SEO';

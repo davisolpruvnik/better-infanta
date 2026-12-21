@@ -35,7 +35,7 @@ export default function VisitorCounter() {
           if (isUniqueVisit) {
             localStorage.setItem(VISIT_TIMESTAMP_KEY, now.toString());
           }
-        } catch (err) {
+        } catch {
           console.warn("CounterAPI blocked or offline. Using local fallback.");
 
           const fallbackCountKey = `${baseNamespace}_fallback_count`;

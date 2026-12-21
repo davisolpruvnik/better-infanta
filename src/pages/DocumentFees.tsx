@@ -2,8 +2,7 @@
 import Section from '../components/ui/Section';
 import Breadcrumbsless from '@/components/ui/BreadcrumbsLess';
 import { Heading } from '../components/ui/Heading';
-import { Text } from '../components/ui/Text';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { useEffect, useState, useMemo } from 'react';
 import SEO from '../components/SEO';
 import { loadMarkdownContent, type MarkdownContent } from '../lib/markdownLoader';
@@ -17,6 +16,7 @@ interface DocumentFeesProps {
 
 export default function DocumentFees({ categoryType }: DocumentFeesProps) {
   const { documentSlug, category } = useParams();
+  const navigate = useNavigate();
   const [markdownContent, setMarkdownContent] = useState<MarkdownContent | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -123,13 +123,14 @@ export default function DocumentFees({ categoryType }: DocumentFeesProps) {
 
         {/* Header Back Button & Title */}
         <div className="mb-6">
-          <Link
-            to={-1 as any}
-            className="inline-flex items-center gap-1.5 text-xs font-axis-navbar-focus uppercase tracking-wider text-fantas-700 hover:text-fantas-900 mb-4 transition-colors"
+          <button
+            type="button"
+            onClick={() => navigate(-1)}
+            className="inline-flex items-center gap-1.5 text-xs font-axis-navbar-focus uppercase tracking-wider text-fantas-700 hover:text-fantas-900 mb-4 transition-colors cursor-pointer"
           >
             <LazyIcon name="lucide:arrow-left" className="h-4 w-4" />
             Back to Service Details
-          </Link>
+          </button>
           <Heading level={2} className="text-xl font-axis-titular-focus text-fantas-900">
             {doc.title}: Regulatory Fees
           </Heading>

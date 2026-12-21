@@ -16,6 +16,13 @@ export interface DailyForecastDay {
   precipitationSum: number;
 }
 
+interface OpenMeteoHourly {
+  time?: string[];
+  temperature_2m?: number[];
+  uv_index?: number[];
+  visibility?: number[];
+}
+
 export interface ProcessedWeatherData {
   name: string;
   temp: number;
@@ -95,7 +102,7 @@ export function useWeather(location: LocationConfig) {
 
         const current = weatherJson.current;
         const daily = weatherJson.daily;
-        const hourly = weatherJson.hourly;
+        const hourly: OpenMeteoHourly | undefined = weatherJson.hourly;
         const wmoCode = current?.weather_code ?? 0;
         const isDay = current?.is_day === 1;
 
@@ -104,6 +111,8 @@ export function useWeather(location: LocationConfig) {
         // -------------------------------------------------------------
         const hourlyTimes: string[] = hourly?.time ?? [];
         const hourlyTemps: number[] = hourly?.temperature_2m ?? [];
+        const hourlyVisibility: number[] = hourly?.visibility ?? [];
+        const hourlyUv: number[] = hourly?.uv_index ?? [];
 
         const nextHour = new Date();
         nextHour.setMinutes(0, 0, 0);
@@ -176,8 +185,8 @@ export function useWeather(location: LocationConfig) {
           humidity: Math.round(current?.relative_humidity_2m ?? 75),
           precipitation: Math.round(current?.precipitation ?? 0),
           windDirection: Math.round(current?.wind_direction_10m ?? 0),
-          visibility: Math.round((hourly?.visibility?.[hourIdx] ?? 20000) / 100) / 10, // meters → km, 1dp
-          uvIndex: Math.round((hourly?.uv_index?.[hourIdx] ?? 0) * 10) / 10,
+          visibility: Math.round((hourlyVisibility.at(hourIdx) ?? 20000) / 100) / 10, // meters → km, 1dp
+          uvIndex: Math.round((hourlyUv.at(hourIdx) ?? 0) * 10) / 10,
           rainChance: Math.round(daily?.precipitation_probability_max?.[0] ?? 20),
           windSpeed: Math.round(current?.wind_speed_10m ?? 12),
           windGusts: Math.round(current?.wind_gusts_10m ?? 18),
@@ -194,9 +203,9 @@ export function useWeather(location: LocationConfig) {
         if (isMounted) {
           setData(processed);
         }
-      } catch (err: any) {
+      } catch (err) {
         if (isMounted) {
-          setError(err.message || 'Error fetching weather');
+          setError(err instanceof Error ? err.message : 'Error fetching weather');
         }
       } finally {
         if (isMounted) {

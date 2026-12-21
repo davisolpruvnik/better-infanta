@@ -4,7 +4,6 @@ import { GooeyInput } from '@/components/ui/gooey-input';
 import { useWeather } from '@/hooks/useWeather';
 import { WEATHER_LOCATIONS } from '@/components/config/weather-config';
 import { getCategorySubcategories, serviceCategories } from '@/data/yamlLoader';
-import logoImg from '../../assets/better_infanta_logotemp.svg';
 
 const LazyIconify = lazy(() =>
   import('@iconify/react').then(m => ({ default: m.Icon }))
@@ -174,7 +173,7 @@ export default function LandingSite() {
         {/* ========================================================= */}
         {/* 1. TOP SECTION: LOGO + BETTER INFANTA HEADER (2-PART)     */}
         {/* ========================================================= */}
-        <div className="relative  overflow-hidden bg-fantas-950 text-fantas-50
+        <div className="relative overflow-hidden bg-fantas-950 text-fantas-50
                         px-6 py-8 sm:px-10 sm:py-10
                         flex flex-col justify-center gap-5">
           {/* Headline — navbar font, extra-bold; stacks and shrinks on phones */}

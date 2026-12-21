@@ -8,7 +8,6 @@ import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 // 💡 Eagerly load core layout & home elements (Instant first paint)
 import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
-import Plantao from './components/layout/plantao';
 import ScrollToTop from './components/ui/ScrollToTop';
 
 // 💡 Lazy-load secondary pages (MapLibre, Parquet, and GeoJSONs are now downloaded on-demand!)
@@ -20,7 +19,7 @@ const DocumentFees = lazy(() => import('./pages/DocumentFees'))
 const StatsPage = lazy(() => import('./components/info-publico/statistics'));
 const TransparencyPage = lazy(() => import('./components/info-publico/transparency'));
 const Municipio = lazy(() => import('./pages/govs-detail/municipio'));
-const Barangays = lazy(() => import('./pages/govs-detail/barangays'));
+const Barangays = lazy(() => import('./pages/govs-detail/Barangays'));
 const WeatherFull = lazy(() => import('./pages/WeatherFull'));
 
 function App() {
@@ -29,7 +28,6 @@ function App() {
       <Router>
         <NuqsAdapter>
           <div className="min-h-screen flex flex-col">
-            <Plantao />
             <Navbar />
             <ScrollToTop />
 

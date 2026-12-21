@@ -18,8 +18,8 @@ export function useSolarForecast() {
       const forecast = await fetchSolarForecast(lat, lon);
       setData(forecast);
       setError(null);
-    } catch (err: any) {
-      setError(err);
+    } catch (err) {
+      setError(err instanceof Error ? err : new Error(String(err)));
     } finally {
       setLoading(false);
     }
@@ -27,7 +27,7 @@ export function useSolarForecast() {
 
   // Initial load
   useEffect(() => {
-    loadForecast(location.latitude, location.longitude);
+    void loadForecast(location.latitude, location.longitude);
   }, [location.latitude, location.longitude, loadForecast]);
 
   // Trigger GPS detection

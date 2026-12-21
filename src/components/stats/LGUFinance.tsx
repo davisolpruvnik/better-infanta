@@ -27,7 +27,7 @@ export default function BLGFFinanceTab({
   targetLguName = 'Infanta',
 }: BLGFFinanceTabProps) {
   const { data: hookData, loading, error } = useBLGFParquet();
-  const rawDataset = propsData || hookData || [];
+  const rawDataset = useMemo(() => propsData || hookData || [], [propsData, hookData]);
 
   // Available Years
   const availableYears = useMemo(() => {

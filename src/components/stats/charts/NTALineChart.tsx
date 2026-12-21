@@ -8,7 +8,6 @@ import {
   Tooltip,
   CartesianGrid,
 } from 'recharts';
-import { TrendingUp } from 'lucide-react';
 import { BLGFRawRecord, getNTADependency } from '@/types/blgf';
 
 interface NTALineChartProps {

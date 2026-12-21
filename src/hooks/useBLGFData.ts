@@ -32,7 +32,7 @@ export function useBLGFParquet(customUrl?: string) {
         await parquetRead({
           file: arrayBuffer,
           rowFormat: 'object',
-          onComplete: (rows: any[]) => {
+          onComplete: (rows: Record<string, unknown>[]) => {
             if (!isMounted) return;
 
             const filteredRows = rows.filter((row) => {
@@ -51,7 +51,7 @@ export function useBLGFParquet(customUrl?: string) {
               REGION: String(row.REGION ?? ''),
               PROVINCE: String(row.PROVINCE ?? ''),
               LGU_NAME: String(row.LGU_NAME ?? ''),
-              LGU_TYPE: row.LGU_TYPE as any,
+              LGU_TYPE: (String(row.LGU_TYPE ?? 'Municipality') as BLGFRawRecord['LGU_TYPE']),
 
               REV_NTA_IRA: Number(row.REV_NTA_IRA ?? 0),
               REV_BIZ_TAX: Number(row.REV_BIZ_TAX ?? 0),
@@ -94,9 +94,9 @@ export function useBLGFParquet(customUrl?: string) {
             setLoading(false);
           },
         });
-      } catch (err: any) {
+      } catch (err) {
         if (isMounted) {
-          setError(err.message || 'Error parsing Parquet dataset');
+          setError(err instanceof Error ? err.message : 'Error parsing Parquet dataset');
           setLoading(false);
         }
       }
