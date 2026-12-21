@@ -1,6 +1,7 @@
 import { useState, useMemo, useCallback } from 'react';
 import hexCartoJson from '@/data/geog/turnout-map/infanta_hex_precincts.json';
 import PrecinctSheet from './precinctSheet';
+import BarangayTableRow from './BarangayTableRow';
 import { getJenksBreaks, downloadJson } from '@/utils/cartoUtils';
 import {
   BarangaySearchBar,
@@ -402,18 +403,16 @@ export default function ParticipationTab() {
             </thead>
             <tbody className="divide-y divide-slate-100 font-axis-navbar-focus">
               {sortedTableData.map((row, idx) => (
-                <tr
+                <BarangayTableRow
                   key={row.barangay}
-                  onMouseEnter={() => setHoveredBrgy(row.barangay)}
-                  onMouseLeave={() => setHoveredBrgy(null)}
-                  onClick={() => selectBarangay(row.barangay)}
-                  className={`cursor-pointer transition-colors ${
-                    selectedFeature?.barangay === row.barangay ? 'bg-emerald-50 text-sm' : hoveredBrgy === row.barangay ? 'bg-slate-50' : ''
-                  }`}
+                  index={idx}
+                  barangay={row.barangay}
+                  totalPrecincts={row.totalPrecincts}
+                  isSelected={selectedFeature?.barangay === row.barangay}
+                  isHovered={hoveredBrgy === row.barangay}
+                  onHover={setHoveredBrgy}
+                  onSelect={selectBarangay}
                 >
-                  <td className="py-2.5 px-4 text-slate-400">{idx + 1}</td>
-                  <td className="py-2.5 px-4 tracking-wide text-sm font-semibold text-fantas-900">{row.barangay}</td>
-                  <td className="py-2.5 px-4 tracking-wide text-sm font-axis-number-focus text-slate-600">{row.totalPrecincts}</td>
                   <td className="py-2.5 px-4 tracking-wide text-sm font-axis-number-focus text-slate-700">{row.registeredVoters.toLocaleString()}</td>
                   <td className="py-2.5 px-4 tracking-wide text-sm font-axis-number-focus text-fantas-900">{row.actualVoters.toLocaleString()}</td>
                   <td className="py-2.5 px-4">
@@ -424,7 +423,7 @@ export default function ParticipationTab() {
                       </div>
                     </div>
                   </td>
-                </tr>
+                </BarangayTableRow>
               ))}
             </tbody>
           </table>

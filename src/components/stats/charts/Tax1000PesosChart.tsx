@@ -15,122 +15,44 @@ interface SectorConfig {
   color: string;
 }
 
-// ============================================================
-// 💵 SIDE A: REVENUE CONFIGURATION (Where Money Comes From)
-// ============================================================
-const REVENUE_CONFIG: SectorConfig[] = [
-  {
-    id: 'BILL_REV_NTA_IRA',
-    rawKey: 'REV_NTA_IRA',
-    name: 'National Allotment (NTA/IRA)',
-    category: 'External Revenue',
-    color: '#0284c7',
-  },
-  {
-    id: 'BILL_REV_RPT',
-    rawKey: 'REV_RPT',
-    name: 'Amilyar (Property Tax)',
-    category: 'Local Tax Revenue',
-    color: '#0ea5e9',
-  },
-  {
-    id: 'BILL_REV_BIZ_TAX',
-    rawKey: 'REV_BIZ_TAX',
-    name: 'Local Business Tax',
-    category: 'Local Tax Revenue',
-    color: '#38bdf8',
-  },
-  {
-    id: 'BILL_REV_ECONOMIC_ENTERPRISE',
-    rawKey: 'REV_ECONOMIC_ENTERPRISE',
-    name: 'Economic Enterprises',
-    category: 'Local Non-Tax',
-    color: '#818cf8',
-  },
-  {
-    id: 'BILL_REV_FEES_CHARGES',
-    rawKey: 'REV_FEES_CHARGES',
-    name: 'Regulatory & User Fees',
-    category: 'Local Non-Tax',
-    color: '#a78bfa',
-  },
-  {
-    id: 'BILL_REV_OTHER_LOCAL',
-    rawKey: 'REV_OTHER_LOCAL',
-    name: 'Other Local Taxes',
-    category: 'Local Revenue',
-    color: '#c084fc',
-  },
-  {
-    id: 'BILL_REV_OTHER_EXTERNAL',
-    rawKey: 'REV_OTHER_EXTERNAL',
-    name: 'Grants & Special Shares',
-    category: 'External Revenue',
-    color: '#64748b',
-  },
+type SectorRow = readonly [
+  rawKey: keyof BLGFRawRecord,
+  name: string,
+  category: string,
+  color: string,
 ];
 
-// ============================================================
+const sectorConfig = (rows: SectorRow[]): SectorConfig[] =>
+  rows.map(([rawKey, name, category, color]) => ({
+    id: `BILL_${rawKey}` as keyof BLGFRawRecord,
+    rawKey,
+    name,
+    category,
+    color,
+  }));
+
+// 💵 SIDE A: REVENUE CONFIGURATION (Where Money Comes From)
+const REVENUE_CONFIG = sectorConfig([
+  ['REV_NTA_IRA', 'National Allotment (NTA/IRA)', 'External Revenue', '#0284c7'],
+  ['REV_RPT', 'Amilyar (Property Tax)', 'Local Tax Revenue', '#0ea5e9'],
+  ['REV_BIZ_TAX', 'Local Business Tax', 'Local Tax Revenue', '#38bdf8'],
+  ['REV_ECONOMIC_ENTERPRISE', 'Economic Enterprises', 'Local Non-Tax', '#818cf8'],
+  ['REV_FEES_CHARGES', 'Regulatory & User Fees', 'Local Non-Tax', '#a78bfa'],
+  ['REV_OTHER_LOCAL', 'Other Local Taxes', 'Local Revenue', '#c084fc'],
+  ['REV_OTHER_EXTERNAL', 'Grants & Special Shares', 'External Revenue', '#64748b'],
+]);
+
 // 💳 SIDE B: EXPENDITURE CONFIGURATION (Where Money Goes)
-// ============================================================
-const EXPENDITURE_CONFIG: SectorConfig[] = [
-  {
-    id: 'BILL_EXP_GEN_ADMIN',
-    rawKey: 'EXP_GEN_ADMIN',
-    name: 'General Admin',
-    category: 'General Public Services',
-    color: '#2563eb',
-  },
-  {
-    id: 'BILL_EXP_ECONOMIC_SERVICES',
-    rawKey: 'EXP_ECONOMIC_SERVICES',
-    name: 'Economic Services',
-    category: 'Economic Development',
-    color: '#dc2626',
-  },
-  {
-    id: 'BILL_EXP_HEALTH',
-    rawKey: 'EXP_HEALTH',
-    name: 'Health & Nutrition',
-    category: 'Social Services',
-    color: '#059669',
-  },
-  {
-    id: 'BILL_EXP_SOCIAL_WELFARE',
-    rawKey: 'EXP_SOCIAL_WELFARE',
-    name: 'Social Welfare',
-    category: 'Social Services',
-    color: '#7c3aed',
-  },
-  {
-    id: 'BILL_EXP_EDUCATION',
-    rawKey: 'EXP_EDUCATION',
-    name: 'Education & Culture',
-    category: 'Social Services',
-    color: '#d97706',
-  },
-  {
-    id: 'BILL_EXP_CAPITAL_OUTLAY',
-    rawKey: 'EXP_CAPITAL_OUTLAY',
-    name: 'Capital Outlay',
-    category: 'Infrastructure',
-    color: '#db2777',
-  },
-  {
-    id: 'BILL_EXP_DEBT_SERVICE',
-    rawKey: 'EXP_DEBT_SERVICE',
-    name: 'Debt Servicing',
-    category: 'Debt Burden',
-    color: '#475569',
-  },
-  {
-    id: 'BILL_EXP_OTHER',
-    rawKey: 'EXP_OTHER',
-    name: 'Other Services',
-    category: 'Miscellaneous',
-    color: '#0891b2',
-  },
-];
+const EXPENDITURE_CONFIG = sectorConfig([
+  ['EXP_GEN_ADMIN', 'General Admin', 'General Public Services', '#2563eb'],
+  ['EXP_ECONOMIC_SERVICES', 'Economic Services', 'Economic Development', '#dc2626'],
+  ['EXP_HEALTH', 'Health & Nutrition', 'Social Services', '#059669'],
+  ['EXP_SOCIAL_WELFARE', 'Social Welfare', 'Social Services', '#7c3aed'],
+  ['EXP_EDUCATION', 'Education & Culture', 'Social Services', '#d97706'],
+  ['EXP_CAPITAL_OUTLAY', 'Capital Outlay', 'Infrastructure', '#db2777'],
+  ['EXP_DEBT_SERVICE', 'Debt Servicing', 'Debt Burden', '#475569'],
+  ['EXP_OTHER', 'Other Services', 'Miscellaneous', '#0891b2'],
+]);
 
 interface TileLayout {
   id: string;

@@ -124,50 +124,40 @@ export default function TideCard({ className = '' }: { className?: string }) {
     const { heights, times } = hourlyData;
     const allEvents: { type: 'HIGH' | 'LOW'; timeStr: string; height: number; idx: number }[] = [];
 
+    const pushExtremum = (
+      type: 'HIGH' | 'LOW',
+      idx: number,
+      prev: number,
+      curr: number,
+      next: number
+    ) => {
+      const denom = prev - 2 * curr + next;
+      const delta = denom !== 0 ? (prev - next) / (2 * denom) : 0;
+      const exactHeight = denom !== 0 ? curr - ((prev - next) ** 2) / (8 * denom) : curr;
+
+      const baseDate = new Date(parseManilaTimeMs(times[idx]));
+      baseDate.setMinutes(baseDate.getMinutes() + Math.round(delta * 60));
+
+      allEvents.push({
+        type,
+        timeStr: baseDate.toLocaleTimeString('en-PH', {
+          timeZone: 'Asia/Manila',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false,
+        }),
+        height: Number(exactHeight.toFixed(2)),
+        idx,
+      });
+    };
+
     for (let i = 1; i < heights.length - 1; i++) {
       const prev = heights[i - 1];
       const curr = heights[i];
       const next = heights[i + 1];
 
-      if (curr > prev && curr > next) {
-        const denom = prev - 2 * curr + next;
-        const delta = denom !== 0 ? (prev - next) / (2 * denom) : 0;
-        const exactHeight = denom !== 0 ? curr - ((prev - next) ** 2) / (8 * denom) : curr;
-
-        const baseDate = new Date(parseManilaTimeMs(times[i]));
-        baseDate.setMinutes(baseDate.getMinutes() + Math.round(delta * 60));
-
-        allEvents.push({
-          type: 'HIGH',
-          timeStr: baseDate.toLocaleTimeString('en-PH', {
-            timeZone: 'Asia/Manila',
-            hour: '2-digit',
-            minute: '2-digit',
-            hour12: false,
-          }),
-          height: Number(exactHeight.toFixed(2)),
-          idx: i,
-        });
-      } else if (curr < prev && curr < next) {
-        const denom = prev - 2 * curr + next;
-        const delta = denom !== 0 ? (prev - next) / (2 * denom) : 0;
-        const exactHeight = denom !== 0 ? curr - ((prev - next) ** 2) / (8 * denom) : curr;
-
-        const baseDate = new Date(parseManilaTimeMs(times[i]));
-        baseDate.setMinutes(baseDate.getMinutes() + Math.round(delta * 60));
-
-        allEvents.push({
-          type: 'LOW',
-          timeStr: baseDate.toLocaleTimeString('en-PH', {
-            timeZone: 'Asia/Manila',
-            hour: '2-digit',
-            minute: '2-digit',
-            hour12: false,
-          }),
-          height: Number(exactHeight.toFixed(2)),
-          idx: i,
-        });
-      }
+      if (curr > prev && curr > next) pushExtremum('HIGH', i, prev, curr, next);
+      else if (curr < prev && curr < next) pushExtremum('LOW', i, prev, curr, next);
     }
 
     let peakCount = 0;
