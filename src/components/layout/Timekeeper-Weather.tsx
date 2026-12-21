@@ -1,8 +1,28 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Icon } from '@iconify/react';
 
 // Coordinates for the REINA / Polillo region
-const LOCATIONS = {
+interface OpenMeteoResponse {
+  current: { temperature_2m: number; apparent_temperature: number; weather_code: number };
+  daily: {
+    time: string[];
+    weather_code: number[];
+    temperature_2m_max: number[];
+    temperature_2m_min: number[];
+  };
+}
+
+type Loc = { name: string; lat: number; lon: number };
+
+type ForecastDay = {
+  day: string;
+  date: string;
+  max: number;
+  min: number;
+  condition: { icon: string; color: string; label: string };
+};
+
+const LOCATIONS: Record<string, Loc> = {
   Infanta: { name: 'Infanta (Bayan)', lat: 14.7452, lon: 121.6492 },
   Dinahican: { name: 'Dinahican', lat: 14.6937, lon: 121.7178 },
   Ungos: { name: 'Ungos Port', lat: 14.519, lon: 121.5352 },
@@ -11,7 +31,7 @@ const LOCATIONS = {
   Polillo: { lat: 14.71699, lon: 121.94889, name: 'Polillo' },
 };
 
-function getWmoDetails(code) {
+function getWmoDetails(code: number) {
   if (code === 0) return { icon: 'wi:day-sunny', color: 'text-amber-500', label: 'Clear sky' };
   if (code === 1 || code === 2) return { icon: 'wi:day-cloudy', color: 'text-amber-500', label: 'Partly cloudy' };
   if (code === 3) return { icon: 'wi:cloudy', color: 'text-slate-500', label: 'Overcast' };
@@ -24,17 +44,21 @@ function getWmoDetails(code) {
 }
 
 // Default renderIcon helper uses the imported <Icon /> component
-const defaultRenderIcon = (iconName, className) => (
+const defaultRenderIcon = (iconName: string, className: string) => (
   <Icon icon={iconName} className={className} />
 );
 
 export function WeatherBar({
   renderIcon = defaultRenderIcon,
   initialLocation = 'Infanta',
+}: {
+  renderIcon?: (icon: string, className: string) => React.ReactNode;
+  initialLocation?: string;
 }) {
   const [isExpanded, setIsExpanded] = useState(false);
-  const [selectedLoc, setSelectedLoc] = useState(initialLocation);
-  const [weatherData, setWeatherData] = useState(null);
+  const [selectedLoc, setSelectedLoc] = useState<string>(initialLocation);
+  const [isLocMenuOpen, setIsLocMenuOpen] = useState(false);
+  const [weatherData, setWeatherData] = useState<OpenMeteoResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
@@ -56,7 +80,7 @@ export function WeatherBar({
           setWeatherData(data);
           setLoading(false);
         }
-      } catch (err) {
+      } catch {
         if (isMounted) {
           setError(true);
           setLoading(false);
@@ -90,7 +114,7 @@ export function WeatherBar({
   const feelsLike = Math.round(weatherData.current.apparent_temperature);
 
   // 2. 7-Day Forecast (Days 1 to 7)
-  const forecastDays = weatherData.daily.time.slice(1, 8).map((timeStr, idx) => {
+  const forecastDays = weatherData.daily.time.slice(1, 8).map((timeStr: string, idx: number) => {
     const dayIndex = idx + 1;
     const dateObj = new Date(timeStr + 'T00:00:00');
     const isTomorrow = idx === 0;
@@ -109,12 +133,19 @@ export function WeatherBar({
       <div className="container mx-auto px-4 sm:px-8">
 
         {/* Main Weather Trigger Line */}
-        <div className="flex items-center justify-between py-2">
-          <button
-            onClick={() => setIsExpanded(!isExpanded)}
-            className="group flex items-center gap-2 hover:text-fantas-700 transition-colors cursor-pointer select-none"
+                <div className="flex items-center justify-between py-2">
+          <div
+            role="button"
+            tabIndex={0}
             aria-expanded={isExpanded}
-            title={isExpanded ? 'Hide forecast' : 'Show 7-day forecast'}
+            onClick={() => setIsExpanded(!isExpanded)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                setIsExpanded(!isExpanded);
+              }
+            }}
+            className="group flex items-center gap-2 hover:text-fantas-700 transition-colors cursor-pointer select-none"
           >
             {/* Toggle Arrow */}
             <span className="text-gray-400 group-hover:text-fantas-700 transition-colors">
@@ -135,54 +166,52 @@ export function WeatherBar({
               <span className="text-gray-600 font-axis-book pl-1">
                 Feels like <span className="text-flamengo-800 font-axis-chunky">{feelsLike}°</span> today in
               </span>{' '}
-              <strong className="text-fantas-800 font-axis-book underline underline-offset-2">
+              {/* Desktop/tablet: plain underlined name (pills remain the switcher) */}
+              <strong className="hidden sm:inline text-fantas-800 font-axis-book underline underline-offset-2">
                 {LOCATIONS[selectedLoc]?.name || selectedLoc}
               </strong>
+              {/* Mobile: name itself is the dropdown trigger */}
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setIsLocMenuOpen(o => !o);
+                }}
+                aria-expanded={isLocMenuOpen}
+                aria-label="Change location"
+                className="sm:hidden inline-flex items-center gap-1 text-fantas-800 font-axis-book underline underline-offset-2 hover:text-fantas-600"
+              >
+                {LOCATIONS[selectedLoc]?.name || selectedLoc}
+                {renderIcon(
+                  isLocMenuOpen ? 'lucide:circle-chevron-up' : 'lucide:circle-chevron-down',
+                  'w-4 h-4'
+                )}
+              </button>
             </span>
-          </button>
-
-          {/* Location Switcher & Info */}
-          <div className="flex items-center gap-2">
-            <span className="hidden sm:inline-block text-[11px] text-gray-400">
-              {isExpanded ? 'Click to collapse' : 'Click to see forecast'}
-            </span>
-            <div className="hidden md:flex items-center gap-1 pl-3 border-l border-gray-200 text-[10px] text-gray-500">
-              {Object.keys(LOCATIONS).map((locKey) => (
-                <button
-                  key={locKey}
-                  onClick={() => setSelectedLoc(locKey)}
-                  className={`px-1.5 py-0.5 rounded transition-colors ${
-                    selectedLoc === locKey
-                      ? 'bg-fantas-700 text-white font-medium'
-                      : 'hover:text-fantas-700 hover:bg-gray-100'
-                  }`}
-                >
-                  {locKey}
-                </button>
-              ))}
-            </div>
           </div>
         </div>
 
-        {/* Mobile Location Switcher — scrollable row below the weather statement */}
-        <div className="md:hidden flex items-center gap-1.5 pb-1.5 overflow-x-auto scrollbar-none text-[10px] text-gray-500">
-          <span className="shrink-0 pr-1 text-gray-400">
-            Other locations:
-          </span>
-          {Object.keys(LOCATIONS).map((locKey) => (
-            <button
-              key={locKey}
-              onClick={() => setSelectedLoc(locKey)}
-              className={`shrink-0 px-1.5 py-0.5 rounded transition-colors ${
-                selectedLoc === locKey
-                  ? 'bg-fantas-700 text-white font-medium'
-                  : 'hover:text-fantas-700 hover:bg-gray-100'
-              }`}
-            >
-              {locKey}
-            </button>
-          ))}
-        </div>
+        {/* Mobile location dropdown — only when the circled name is tapped */}
+        {isLocMenuOpen && (
+          <div className="md:hidden flex flex-wrap items-center gap-1.5 pb-1.5 text-[10px] text-gray-500">
+            {Object.keys(LOCATIONS).map(locKey => (
+              <button
+                key={locKey}
+                onClick={() => {
+                  setSelectedLoc(locKey);
+                  setIsLocMenuOpen(false);
+                }}
+                className={`shrink-0 px-1.5 py-0.5 rounded transition-colors ${
+                  selectedLoc === locKey
+                    ? 'bg-fantas-700 text-white font-medium'
+                    : 'hover:text-fantas-700 hover:bg-gray-100'
+                }`}
+              >
+                {locKey}
+              </button>
+            ))}
+          </div>
+        )}
 
         {/* Expandable Multi-Day Forecast Ribbon */}
         <div
@@ -192,7 +221,7 @@ export function WeatherBar({
         >
           {/* Scroll with generous gaps on mobile; evenly spread across full width on md+ */}
           <div className="flex items-center gap-5 md:gap-0 overflow-x-auto md:overflow-visible pb-2 md:pb-1 scrollbar-none justify-start">
-            {forecastDays.map((item) => (
+            {forecastDays.map((item: ForecastDay) => (
               <div
                 key={item.date}
                 className="flex items-center gap-2 shrink-0 md:shrink pr-3 md:pr-0 md:px-3 lg:px-4 first:md:pl-0 border-r border-gray-100 last:border-none md:last:pr-0"

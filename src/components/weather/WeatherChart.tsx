@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
-import { Icon } from '@iconify/react';
+import { useEffect, useState } from 'react';
 import {
   CartesianGrid,
   Line,
@@ -44,15 +43,20 @@ function useHourlySeries(location: { lat: number; lon: number }) {
         const h = json?.hourly;
         if (!h || cancelled) return;
         const start = Math.max(0, new Date().getHours() - 1);
+        const times: string[] = (h.time ?? []).slice(start, start + 24);
+        const temps: number[] = h.temperature_2m ?? [];
+        const heats: number[] = h.apparent_temperature ?? [];
+        const rains: number[] = h.precipitation ?? [];
+        const rainChances: number[] = h.precipitation_probability ?? [];
         setSeries(
-          h.time.slice(start, start + 24).map((t: string, i: number) => {
+          times.map((t: string, i: number) => {
             const k = start + i;
             return {
               time: t.slice(11, 16),
-              temp: h.temperature_2m?.[k] ?? null,
-              heat: h.apparent_temperature?.[k] ?? null,
-              rain: h.precipitation?.[k] ?? null,
-              rainChance: h.precipitation_probability?.[k] ?? null,
+              temp: temps.at(k) ?? null,
+              heat: heats.at(k) ?? null,
+              rain: rains.at(k) ?? null,
+              rainChance: rainChances.at(k) ?? null,
             };
           })
         );

@@ -65,23 +65,22 @@ const Navbar: React.FC = () => {
   };
 
   const changeLanguage = (newLanguage: LanguageType) => {
-    i18n.changeLanguage(newLanguage);
+    void i18n.changeLanguage(newLanguage);
   };
 
   return (
     <nav className="bg-white shadow-sm sticky top-0 z-40">
       {/* Main navigation */}
       <div className="container mx-auto px-8">
+                {/* ── Row 1: Logo + hamburger (own div) ── */}
         <div className="flex flex-col items-center py-4">
-
-          {/* Centered Large Logo */}
           <div className="relative flex justify-center items-center w-full">
             <Link to="/" className="flex items-center" onClick={closeMenu}>
               <div>
                 <img
                   src={icoImg}
                   alt="Better Infanta Logo"
-                  className="w-64 md:w-80 h-24 md:h-28 object-contain shrink-0 transition-all duration-300"
+                  className="w-36 sm:w-48 md:w-80 h-14 sm:h-20 md:h-28 object-contain shrink-0 transition-all duration-300"
                 />
               </div>
             </Link>
@@ -100,11 +99,12 @@ const Navbar: React.FC = () => {
               </button>
             </div>
           </div>
+        </div>
 
-          {/* Location Terms Sub-bar */}
-          <nav aria-label="Destinations" className="w-full mt-4 pt-4 border-t border-gray-100">
-
-            <ul className="flex flex-wrap items-center justify-center gap-6 md:gap-12">
+        {/* ── Row 2: City-name options (own div) ── */}
+        <div>
+          <nav aria-label="Destinations" className="w-full border-t border-gray-100">
+            <ul className="flex flex-wrap items-center py-2 lg:py-4 justify-center gap-6 md:gap-12">
               {destinations.map(dest => (
                 <li key={dest.name}>
                   <Link
@@ -117,7 +117,6 @@ const Navbar: React.FC = () => {
               ))}
             </ul>
           </nav>
-
         </div>
       </div>
 
