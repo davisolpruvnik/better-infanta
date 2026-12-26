@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router';
 import { Icon } from '@iconify/react';
 import { useWeather } from '@/hooks/useWeather';
 import { AnimateNumber } from '@/components/weather/AnimateNumber';

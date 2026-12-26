@@ -1,7 +1,7 @@
 // src/components/home/CategorySectionTemplate.tsx
 import { lazy, Suspense } from 'react';
 import Section from '../ui/Section';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { resolveIconName } from '@/lib/icon-resolver';
 
 export interface Subcategory {

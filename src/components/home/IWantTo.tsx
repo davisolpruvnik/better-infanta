@@ -1,5 +1,5 @@
 // src/components/home/QuickActions.tsx
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import LazyIcon from '@/components/ui/Lazying';
 import Section from '../ui/Section';
 

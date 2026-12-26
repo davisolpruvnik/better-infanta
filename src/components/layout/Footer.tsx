@@ -1,7 +1,7 @@
 // src/components/ui/Footer.tsx
 import React, { lazy, Suspense } from 'react';
 import { footerNavigation } from '../../data/navigation';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import Disclaimer from './disclaimer';
 import logoSvg from '../../assets/better_infanta_logotemp.svg';

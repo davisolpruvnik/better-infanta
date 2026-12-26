@@ -2,7 +2,7 @@
 import Section from '../components/ui/Section';
 import Breadcrumbsless from '@/components/ui/BreadcrumbsLess';
 import { Heading } from '../components/ui/Heading';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router';
 import { useEffect, useState, useMemo } from 'react';
 import SEO from '../components/SEO';
 import { loadMarkdownContent, type MarkdownContent } from '../lib/markdownLoader';

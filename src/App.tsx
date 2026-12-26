@@ -3,7 +3,7 @@ import { lazy, Suspense } from 'react';
 import './fonts.css';
 import { NuqsAdapter } from 'nuqs/adapters/react';
 import { HelmetProvider } from 'react-helmet-async';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route } from 'react-router';
 
 // 💡 Eagerly load core layout & home elements (Instant first paint)
 import Navbar from './components/layout/Navbar';

@@ -1,6 +1,6 @@
 // src/components/ui/BreadcrumbsLess.tsx
 import React, { Suspense, lazy, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router';
 
 const LazyIconify = lazy(() =>
   import('@iconify/react').then(m => ({ default: m.Icon }))

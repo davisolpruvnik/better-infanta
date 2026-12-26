@@ -3,7 +3,7 @@ import Section from '../components/ui/Section';
 import Breadcrumbsless from '@/components/ui/BreadcrumbsLess';
 import { Heading } from '../components/ui/Heading';
 import { Text } from '../components/ui/Text';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router';
 import { useEffect, useState, useMemo } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';

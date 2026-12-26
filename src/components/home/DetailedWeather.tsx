@@ -3,7 +3,7 @@ import Section from '../ui/Section';
 import MeteoIcon from '../ui/WeatherIcon';
 import LazyIcon from '../ui/Lazying';
 import { useWeather, HourlyPoint } from '@/hooks/useWeather';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 
 const DEFAULT_LOCATION = { lat: 14.7452, lon: 121.6492, name: 'INFANTA' };
 

@@ -1,4 +1,4 @@
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link } from 'react-router';
 import { useState, useEffect, useMemo, memo, lazy, Suspense, type ReactNode } from 'react';
 import Section from '../ui/Section';
 import { Text } from '../ui/Text';

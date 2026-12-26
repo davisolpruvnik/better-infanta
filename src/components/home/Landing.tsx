@@ -1,5 +1,5 @@
 import { useState, useEffect, lazy, Suspense } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router';
 import { GooeyInput } from '@/components/ui/gooey-input';
 import { useWeather } from '@/hooks/useWeather';
 import { WEATHER_LOCATIONS } from '@/components/config/weather-config';
